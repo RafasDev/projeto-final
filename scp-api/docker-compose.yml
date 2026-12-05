@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: scp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scp_db
+      POSTGRES_USER: scp_user
+      POSTGRES_PASSWORD: scp_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - scp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scp_user -d scp_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  scp_pgdata:

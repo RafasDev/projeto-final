@@ -1,0 +1,115 @@
+package br.com.scp.application.service;
+
+import br.com.scp.application.dto.FuncionarioRequest;
+import br.com.scp.application.dto.FuncionarioResponse;
+import br.com.scp.domain.exception.BusinessRuleException;
+import br.com.scp.domain.exception.DuplicateResourceException;
+import br.com.scp.domain.exception.ResourceNotFoundException;
+import br.com.scp.domain.model.Funcionario;
+import br.com.scp.domain.repository.FuncionarioRepository;
+import br.com.scp.domain.repository.JornadaRepository;
+import java.util.List;
+
+public class FuncionarioService {
+
+    private final FuncionarioRepository funcionarioRepository;
+    private final JornadaRepository jornadaRepository;
+
+    public FuncionarioService(FuncionarioRepository funcionarioRepository, JornadaRepository jornadaRepository) {
+        this.funcionarioRepository = funcionarioRepository;
+        this.jornadaRepository = jornadaRepository;
+    }
+
+    public FuncionarioResponse criar(FuncionarioRequest request) {
+        String matricula = request.matricula().trim();
+        String email = request.email().trim().toLowerCase();
+
+        if (funcionarioRepository.existsByMatricula(matricula)) {
+            throw new DuplicateResourceException("Já existe funcionário com a matrícula: " + matricula);
+        }
+        if (funcionarioRepository.existsByEmail(email)) {
+            throw new DuplicateResourceException("Já existe funcionário com o e-mail: " + email);
+        }
+        validarReferencias(request.jornadaId(), request.gestorId(), null);
+
+        Funcionario funcionario = new Funcionario(
+                null,
+                matricula,
+                request.nome().trim(),
+                email,
+                request.cargo().trim(),
+                request.perfil(),
+                request.formaCompensacao(),
+                request.ativo() != null ? request.ativo() : Boolean.TRUE,
+                request.jornadaId(),
+                request.gestorId()
+        );
+        return FuncionarioResponse.fromDomain(funcionarioRepository.save(funcionario));
+    }
+
+    public List<FuncionarioResponse> listar() {
+        return funcionarioRepository.findAll().stream()
+                .map(FuncionarioResponse::fromDomain)
+                .toList();
+    }
+
+    public FuncionarioResponse buscarPorId(Long id) {
+        return FuncionarioResponse.fromDomain(obterOuFalhar(id));
+    }
+
+    public FuncionarioResponse atualizar(Long id, FuncionarioRequest request) {
+        Funcionario existente = obterOuFalhar(id);
+        String matricula = request.matricula().trim();
+        String email = request.email().trim().toLowerCase();
+
+        if (!existente.getMatricula().equalsIgnoreCase(matricula)
+                && funcionarioRepository.existsByMatricula(matricula)) {
+            throw new DuplicateResourceException("Já existe funcionário com a matrícula: " + matricula);
+        }
+        if (!existente.getEmail().equalsIgnoreCase(email)
+                && funcionarioRepository.existsByEmail(email)) {
+            throw new DuplicateResourceException("Já existe funcionário com o e-mail: " + email);
+        }
+        validarReferencias(request.jornadaId(), request.gestorId(), id);
+
+        existente.setMatricula(matricula);
+        existente.setNome(request.nome().trim());
+        existente.setEmail(email);
+        existente.setCargo(request.cargo().trim());
+        existente.setPerfil(request.perfil());
+        existente.setFormaCompensacao(request.formaCompensacao());
+        if (request.ativo() != null) {
+            existente.setAtivo(request.ativo());
+        }
+        existente.setJornadaId(request.jornadaId());
+        existente.setGestorId(request.gestorId());
+
+        return FuncionarioResponse.fromDomain(funcionarioRepository.save(existente));
+    }
+
+    public void excluir(Long id) {
+        if (!funcionarioRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Funcionário", id);
+        }
+        funcionarioRepository.deleteById(id);
+    }
+
+    private Funcionario obterOuFalhar(Long id) {
+        return funcionarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Funcionário", id));
+    }
+
+    private void validarReferencias(Long jornadaId, Long gestorId, Long funcionarioAtualId) {
+        if (!jornadaRepository.existsById(jornadaId)) {
+            throw new ResourceNotFoundException("Jornada", jornadaId);
+        }
+        if (gestorId != null) {
+            if (gestorId.equals(funcionarioAtualId)) {
+                throw new BusinessRuleException("O funcionário não pode ser gestor de si mesmo.");
+            }
+            if (!funcionarioRepository.existsById(gestorId)) {
+                throw new ResourceNotFoundException("Gestor", gestorId);
+            }
+        }
+    }
+}
