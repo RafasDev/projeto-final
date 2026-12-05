@@ -5,8 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 @Schema(description = "Decisão de aprovação ou rejeição de uma solicitação")
 public record DecisaoSolicitacaoRequest(
-        @Schema(description = "ID do funcionário decisor (gestor ou RH)", example = "2")
-        @NotNull(message = "ID do decisor é obrigatório")
+        @Schema(description = "ID do funcionário decisor (opcional quando inferido do usuário autenticado)", example = "1")
         Long decisorId,
 
         @Schema(description = "true para aprovar, false para rejeitar", example = "true")

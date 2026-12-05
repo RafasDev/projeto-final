@@ -1,6 +1,8 @@
 package br.com.scp.application.dto;
 
+import br.com.scp.domain.model.Ajuste;
 import br.com.scp.domain.model.Solicitacao;
+import br.com.scp.domain.model.enums.NivelDecisao;
 import br.com.scp.domain.model.enums.StatusSolicitacao;
 import br.com.scp.domain.model.enums.TipoMarcacao;
 import br.com.scp.domain.model.enums.TipoSolicitacao;
@@ -8,38 +10,54 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 @Schema(description = "Representação de uma solicitação de ajuste ou ausência")
 public record SolicitacaoResponse(
-        @Schema(example = "1") Long id,
-        @Schema(example = "1") Long funcionarioId,
-        @Schema(example = "AJUSTE") TipoSolicitacao tipo,
-        @Schema(example = "PENDENTE") StatusSolicitacao status,
-        @Schema(example = "2026-12-01") LocalDate dataReferencia,
-        @Schema(example = "Esqueci de registrar a saída.") String justificativa,
-        @Schema(example = "SAIDA") TipoMarcacao tipoMarcacao,
-        @Schema(example = "17:00:00", type = "string") LocalTime horarioCorreto,
+        Long id,
+        Long funcionarioId,
+        TipoSolicitacao tipo,
+        StatusSolicitacao status,
+        NivelDecisao nivelDecisao,
+        LocalDate prazoGestor,
+        LocalDate dataReferencia,
+        String justificativa,
+        TipoMarcacao tipoMarcacao,
+        @Schema(type = "string") LocalTime horarioCorreto,
         Long marcacaoOriginalId,
+        Long marcacaoGeradaId,
         LocalDateTime dataSolicitacao,
-        Long decisorId,
-        String comentarioDecisao,
-        LocalDateTime dataDecisao
+        List<DecisaoResponse> decisoes
 ) {
     public static SolicitacaoResponse fromDomain(Solicitacao s) {
+        TipoMarcacao tipoMarcacao = null;
+        LocalTime horarioCorreto = null;
+        Long marcacaoOriginalId = null;
+        Long marcacaoGeradaId = null;
+        if (s instanceof Ajuste ajuste) {
+            tipoMarcacao = ajuste.getTipoMarcacao();
+            horarioCorreto = ajuste.getHorarioCorreto();
+            marcacaoOriginalId = ajuste.getMarcacaoOriginalId();
+            marcacaoGeradaId = ajuste.getMarcacaoGeradaId();
+        }
+        List<DecisaoResponse> decisoes = s.getDecisoes() != null
+                ? s.getDecisoes().stream().map(DecisaoResponse::fromDomain).toList()
+                : List.of();
         return new SolicitacaoResponse(
                 s.getId(),
                 s.getFuncionarioId(),
                 s.getTipo(),
                 s.getStatus(),
+                s.getNivelDecisao(),
+                s.getPrazoGestor(),
                 s.getDataReferencia(),
                 s.getJustificativa(),
-                s.getTipoMarcacao(),
-                s.getHorarioCorreto(),
-                s.getMarcacaoOriginalId(),
+                tipoMarcacao,
+                horarioCorreto,
+                marcacaoOriginalId,
+                marcacaoGeradaId,
                 s.getDataSolicitacao(),
-                s.getDecisorId(),
-                s.getComentarioDecisao(),
-                s.getDataDecisao()
+                decisoes
         );
     }
 }

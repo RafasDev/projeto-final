@@ -12,5 +12,4 @@ public interface MarcacaoRepository {
     List<Marcacao> findByFuncionarioId(Long funcionarioId);
     List<Marcacao> findByFuncionarioIdAndDataHoraBetween(Long funcionarioId, LocalDateTime inicio, LocalDateTime fim);
     boolean existsById(Long id);
-    void deleteById(Long id);
 }

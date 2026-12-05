@@ -5,22 +5,36 @@ import br.com.scp.application.dto.FuncionarioResponse;
 import br.com.scp.domain.exception.BusinessRuleException;
 import br.com.scp.domain.exception.DuplicateResourceException;
 import br.com.scp.domain.exception.ResourceNotFoundException;
+import br.com.scp.domain.model.BancoHoras;
 import br.com.scp.domain.model.Funcionario;
+import br.com.scp.domain.repository.BancoHorasRepository;
 import br.com.scp.domain.repository.FuncionarioRepository;
 import br.com.scp.domain.repository.JornadaRepository;
+import br.com.scp.domain.repository.UsuarioRepository;
 import java.util.List;
 
 public class FuncionarioService {
 
     private final FuncionarioRepository funcionarioRepository;
     private final JornadaRepository jornadaRepository;
+    private final BancoHorasRepository bancoHorasRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final AuditoriaService auditoriaService;
 
-    public FuncionarioService(FuncionarioRepository funcionarioRepository, JornadaRepository jornadaRepository) {
+    public FuncionarioService(
+            FuncionarioRepository funcionarioRepository,
+            JornadaRepository jornadaRepository,
+            BancoHorasRepository bancoHorasRepository,
+            UsuarioRepository usuarioRepository,
+            AuditoriaService auditoriaService) {
         this.funcionarioRepository = funcionarioRepository;
         this.jornadaRepository = jornadaRepository;
+        this.bancoHorasRepository = bancoHorasRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.auditoriaService = auditoriaService;
     }
 
-    public FuncionarioResponse criar(FuncionarioRequest request) {
+    public FuncionarioResponse criar(FuncionarioRequest request, Long usuarioLogadoId) {
         String matricula = request.matricula().trim();
         String email = request.email().trim().toLowerCase();
 
@@ -44,7 +58,20 @@ public class FuncionarioService {
                 request.jornadaId(),
                 request.gestorId()
         );
-        return FuncionarioResponse.fromDomain(funcionarioRepository.save(funcionario));
+        Funcionario salvo = funcionarioRepository.save(funcionario);
+        // Composição 1-1 do DER/Diagrama de Classes: todo funcionário possui um BancoHoras.
+        bancoHorasRepository.save(new BancoHoras(salvo.getId(), 0));
+
+        auditoriaService.registrar(
+                usuarioLogadoId,
+                salvo.getId(),
+                "FUNCIONARIO",
+                "criacao",
+                null,
+                salvo.getMatricula() + " - " + salvo.getNome(),
+                "Cadastro de funcionário"
+        );
+        return FuncionarioResponse.fromDomain(salvo);
     }
 
     public List<FuncionarioResponse> listar() {
@@ -57,7 +84,7 @@ public class FuncionarioService {
         return FuncionarioResponse.fromDomain(obterOuFalhar(id));
     }
 
-    public FuncionarioResponse atualizar(Long id, FuncionarioRequest request) {
+    public FuncionarioResponse atualizar(Long id, FuncionarioRequest request, Long usuarioLogadoId) {
         Funcionario existente = obterOuFalhar(id);
         String matricula = request.matricula().trim();
         String email = request.email().trim().toLowerCase();
@@ -72,6 +99,8 @@ public class FuncionarioService {
         }
         validarReferencias(request.jornadaId(), request.gestorId(), id);
 
+        String resumoAnterior = existente.getNome() + " | " + existente.getPerfil() + " | " + existente.getFormaCompensacao();
+
         existente.setMatricula(matricula);
         existente.setNome(request.nome().trim());
         existente.setEmail(email);
@@ -84,14 +113,49 @@ public class FuncionarioService {
         existente.setJornadaId(request.jornadaId());
         existente.setGestorId(request.gestorId());
 
-        return FuncionarioResponse.fromDomain(funcionarioRepository.save(existente));
+        Funcionario salvo = funcionarioRepository.save(existente);
+
+        usuarioRepository.findByFuncionarioId(salvo.getId()).ifPresent(usuario -> {
+            usuario.setPerfil(salvo.getPerfil());
+            if (request.ativo() != null) {
+                usuario.setAtivo(request.ativo());
+            }
+            usuarioRepository.save(usuario);
+        });
+
+        String resumoNovo = salvo.getNome() + " | " + salvo.getPerfil() + " | " + salvo.getFormaCompensacao();
+        auditoriaService.registrar(
+                usuarioLogadoId,
+                salvo.getId(),
+                "FUNCIONARIO",
+                "atualizacao",
+                resumoAnterior,
+                resumoNovo,
+                "Atualização cadastral de funcionário"
+        );
+        return FuncionarioResponse.fromDomain(salvo);
     }
 
-    public void excluir(Long id) {
-        if (!funcionarioRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Funcionário", id);
-        }
-        funcionarioRepository.deleteById(id);
+    public FuncionarioResponse inativar(Long id, Long usuarioLogadoId) {
+        Funcionario funcionario = obterOuFalhar(id);
+        funcionario.setAtivo(Boolean.FALSE);
+        Funcionario salvo = funcionarioRepository.save(funcionario);
+
+        usuarioRepository.findByFuncionarioId(id).ifPresent(usuario -> {
+            usuario.inativar();
+            usuarioRepository.save(usuario);
+        });
+
+        auditoriaService.registrar(
+                usuarioLogadoId,
+                id,
+                "FUNCIONARIO",
+                "ativo",
+                "true",
+                "false",
+                "Inativação de funcionário preservando histórico"
+        );
+        return FuncionarioResponse.fromDomain(salvo);
     }
 
     private Funcionario obterOuFalhar(Long id) {

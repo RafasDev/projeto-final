@@ -2,7 +2,9 @@ package br.com.scp.presentation.handler;
 
 import br.com.scp.domain.exception.BusinessRuleException;
 import br.com.scp.domain.exception.DuplicateResourceException;
+import br.com.scp.domain.exception.ForbiddenException;
 import br.com.scp.domain.exception.ResourceNotFoundException;
+import br.com.scp.domain.exception.UnauthorizedException;
 import br.com.scp.presentation.handler.ApiErrorResponse.FieldValidationError;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
@@ -19,6 +21,18 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnauthorized(
+            UnauthorizedException ex, HttpServletRequest request) {
+        return buildResponse(HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI(), List.of());
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiErrorResponse> handleForbidden(
+            ForbiddenException ex, HttpServletRequest request) {
+        return buildResponse(HttpStatus.FORBIDDEN, ex.getMessage(), request.getRequestURI(), List.of());
+    }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(

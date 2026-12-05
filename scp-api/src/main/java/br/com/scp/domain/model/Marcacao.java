@@ -46,9 +46,16 @@ public class Marcacao {
     public String getDispositivo() { return dispositivo; }
     public void setDispositivo(String dispositivo) { this.dispositivo = dispositivo; }
 
-    public Boolean getAjuste() { return ajuste; }
+    public Boolean getAjuste() {
+        return Boolean.TRUE.equals(ajuste) || marcacaoOriginalId != null;
+    }
     public void setAjuste(Boolean ajuste) { this.ajuste = ajuste; }
 
     public Long getMarcacaoOriginalId() { return marcacaoOriginalId; }
     public void setMarcacaoOriginalId(Long marcacaoOriginalId) { this.marcacaoOriginalId = marcacaoOriginalId; }
+
+    public String emitirComprovante(String nomeFuncionario, String matricula) {
+        return "COMPROVANTE DE PONTO | Matrícula: %s | Funcionário: %s | Tipo: %s | Data/Hora: %s | Dispositivo: %s | ID: %s"
+                .formatted(matricula, nomeFuncionario, tipo, dataHora, dispositivo, id);
+    }
 }

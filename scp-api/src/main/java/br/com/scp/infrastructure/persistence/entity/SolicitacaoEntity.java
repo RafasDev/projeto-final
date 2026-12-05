@@ -1,24 +1,32 @@
 package br.com.scp.infrastructure.persistence.entity;
 
+import br.com.scp.domain.model.Ajuste;
+import br.com.scp.domain.model.Ausencia;
+import br.com.scp.domain.model.Decisao;
 import br.com.scp.domain.model.Solicitacao;
+import br.com.scp.domain.model.enums.NivelDecisao;
 import br.com.scp.domain.model.enums.StatusSolicitacao;
-import br.com.scp.domain.model.enums.TipoMarcacao;
-import br.com.scp.domain.model.enums.TipoSolicitacao;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.util.List;
 
 @Entity
 @Table(name = "solicitacoes")
-public class SolicitacaoEntity {
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "tipo", discriminatorType = DiscriminatorType.STRING, length = 20)
+public abstract class SolicitacaoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,74 +36,52 @@ public class SolicitacaoEntity {
     private Long funcionarioId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private TipoSolicitacao tipo;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 25)
     private StatusSolicitacao status;
 
-    @Column(name = "data_referencia", nullable = false)
-    private LocalDate dataReferencia;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "nivel_decisao", nullable = false, length = 15)
+    private NivelDecisao nivelDecisao;
+
+    @Column(name = "prazo_gestor")
+    private LocalDate prazoGestor;
 
     @Column(nullable = false, length = 500)
     private String justificativa;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_marcacao", length = 25)
-    private TipoMarcacao tipoMarcacao;
-
-    @Column(name = "horario_correto")
-    private LocalTime horarioCorreto;
-
-    @Column(name = "marcacao_original_id")
-    private Long marcacaoOriginalId;
-
     @Column(name = "data_solicitacao", nullable = false)
     private LocalDateTime dataSolicitacao;
 
-    @Column(name = "decisor_id")
-    private Long decisorId;
-
-    @Column(name = "comentario_decisao", length = 500)
-    private String comentarioDecisao;
-
-    @Column(name = "data_decisao")
-    private LocalDateTime dataDecisao;
-
     public static SolicitacaoEntity fromDomain(Solicitacao s) {
-        SolicitacaoEntity entity = new SolicitacaoEntity();
-        entity.id = s.getId();
-        entity.funcionarioId = s.getFuncionarioId();
-        entity.tipo = s.getTipo();
-        entity.status = s.getStatus();
-        entity.dataReferencia = s.getDataReferencia();
-        entity.justificativa = s.getJustificativa();
-        entity.tipoMarcacao = s.getTipoMarcacao();
-        entity.horarioCorreto = s.getHorarioCorreto();
-        entity.marcacaoOriginalId = s.getMarcacaoOriginalId();
-        entity.dataSolicitacao = s.getDataSolicitacao();
-        entity.decisorId = s.getDecisorId();
-        entity.comentarioDecisao = s.getComentarioDecisao();
-        entity.dataDecisao = s.getDataDecisao();
-        return entity;
+        if (s instanceof Ajuste ajuste) {
+            return AjusteEntity.fromDomain(ajuste);
+        }
+        if (s instanceof Ausencia ausencia) {
+            return AusenciaEntity.fromDomain(ausencia);
+        }
+        throw new IllegalArgumentException("Tipo de solicitação não suportado: " + s.getClass().getName());
     }
 
-    public Solicitacao toDomain() {
-        return new Solicitacao(
-                id,
-                funcionarioId,
-                tipo,
-                status,
-                dataReferencia,
-                justificativa,
-                tipoMarcacao,
-                horarioCorreto,
-                marcacaoOriginalId,
-                dataSolicitacao,
-                decisorId,
-                comentarioDecisao,
-                dataDecisao
-        );
-    }
+    public abstract Solicitacao toDomain(List<Decisao> decisoes);
+
+    public Long getId() { return id; }
+    protected void setId(Long id) { this.id = id; }
+
+    public Long getFuncionarioId() { return funcionarioId; }
+    protected void setFuncionarioId(Long funcionarioId) { this.funcionarioId = funcionarioId; }
+
+    public StatusSolicitacao getStatus() { return status; }
+    protected void setStatus(StatusSolicitacao status) { this.status = status; }
+
+    public NivelDecisao getNivelDecisao() { return nivelDecisao; }
+    protected void setNivelDecisao(NivelDecisao nivelDecisao) { this.nivelDecisao = nivelDecisao; }
+
+    public LocalDate getPrazoGestor() { return prazoGestor; }
+    protected void setPrazoGestor(LocalDate prazoGestor) { this.prazoGestor = prazoGestor; }
+
+    public String getJustificativa() { return justificativa; }
+    protected void setJustificativa(String justificativa) { this.justificativa = justificativa; }
+
+    public LocalDateTime getDataSolicitacao() { return dataSolicitacao; }
+    protected void setDataSolicitacao(LocalDateTime dataSolicitacao) { this.dataSolicitacao = dataSolicitacao; }
 }
