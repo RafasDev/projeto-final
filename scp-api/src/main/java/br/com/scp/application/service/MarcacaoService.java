@@ -1,11 +1,16 @@
 package br.com.scp.application.service;
 
+import br.com.scp.application.dto.InconsistenciaResponse;
+import br.com.scp.application.dto.MarcacaoComprovanteResponse;
 import br.com.scp.application.dto.MarcacaoRequest;
 import br.com.scp.application.dto.MarcacaoResponse;
+import br.com.scp.domain.exception.BusinessRuleException;
 import br.com.scp.domain.exception.ResourceNotFoundException;
+import br.com.scp.domain.model.Funcionario;
 import br.com.scp.domain.model.Marcacao;
 import br.com.scp.domain.repository.FuncionarioRepository;
 import br.com.scp.domain.repository.MarcacaoRepository;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,24 +18,68 @@ public class MarcacaoService {
 
     private final MarcacaoRepository marcacaoRepository;
     private final FuncionarioRepository funcionarioRepository;
+    private final InconsistenciaService inconsistenciaService;
+    private final ApuracaoDiariaService apuracaoDiariaService;
+    private final AuditoriaService auditoriaService;
+    private final Clock clock;
 
-    public MarcacaoService(MarcacaoRepository marcacaoRepository, FuncionarioRepository funcionarioRepository) {
+    public MarcacaoService(
+            MarcacaoRepository marcacaoRepository,
+            FuncionarioRepository funcionarioRepository,
+            InconsistenciaService inconsistenciaService,
+            ApuracaoDiariaService apuracaoDiariaService,
+            AuditoriaService auditoriaService,
+            Clock clock) {
         this.marcacaoRepository = marcacaoRepository;
         this.funcionarioRepository = funcionarioRepository;
+        this.inconsistenciaService = inconsistenciaService;
+        this.apuracaoDiariaService = apuracaoDiariaService;
+        this.auditoriaService = auditoriaService;
+        this.clock = clock;
     }
 
-    public MarcacaoResponse criar(MarcacaoRequest request) {
-        validarReferencias(request.funcionarioId(), request.marcacaoOriginalId());
-        Marcacao marcacao = new Marcacao(
+    /**
+     * UC01: registra ponto usando hora do servidor (RF08), emite comprovante (RF13)
+     * e sinaliza inconsistências (RF14). Marcações nunca são editadas ou apagadas (RN02/RF10).
+     */
+    public MarcacaoComprovanteResponse registrar(MarcacaoRequest request, Long usuarioLogadoId) {
+        Funcionario funcionario = funcionarioRepository.findById(request.funcionarioId())
+                .orElseThrow(() -> new ResourceNotFoundException("Funcionário", request.funcionarioId()));
+        if (!Boolean.TRUE.equals(funcionario.getAtivo())) {
+            throw new BusinessRuleException("Funcionário inativo não pode registrar ponto.");
+        }
+        if (request.marcacaoOriginalId() != null && !marcacaoRepository.existsById(request.marcacaoOriginalId())) {
+            throw new ResourceNotFoundException("Marcação original", request.marcacaoOriginalId());
+        }
+
+        LocalDateTime agora = LocalDateTime.now(clock);
+        Marcacao nova = new Marcacao(
                 null,
                 request.funcionarioId(),
                 request.tipo(),
-                request.dataHora() != null ? request.dataHora() : LocalDateTime.now(),
+                agora,
                 request.dispositivo().trim(),
-                request.ajuste() != null ? request.ajuste() : Boolean.FALSE,
+                Boolean.FALSE,
                 request.marcacaoOriginalId()
         );
-        return MarcacaoResponse.fromDomain(marcacaoRepository.save(marcacao));
+        Marcacao salva = marcacaoRepository.save(nova);
+
+        List<InconsistenciaResponse> inconsistencias =
+                inconsistenciaService.detectar(funcionario.getId(), agora.toLocalDate());
+        apuracaoDiariaService.apurarDia(funcionario.getId(), agora.toLocalDate());
+
+        auditoriaService.registrar(
+                usuarioLogadoId,
+                funcionario.getId(),
+                "MARCACAO",
+                "registro",
+                null,
+                salva.getTipo() + " @ " + salva.getDataHora(),
+                "Registro de ponto via " + salva.getDispositivo()
+        );
+
+        String comprovante = salva.emitirComprovante(funcionario.getNome(), funcionario.getMatricula());
+        return new MarcacaoComprovanteResponse(MarcacaoResponse.fromDomain(salva), comprovante, inconsistencias);
     }
 
     public List<MarcacaoResponse> listar(Long funcionarioId) {
@@ -41,45 +90,8 @@ public class MarcacaoService {
     }
 
     public MarcacaoResponse buscarPorId(Long id) {
-        return MarcacaoResponse.fromDomain(obterOuFalhar(id));
-    }
-
-    public MarcacaoResponse atualizar(Long id, MarcacaoRequest request) {
-        Marcacao existente = obterOuFalhar(id);
-        validarReferencias(request.funcionarioId(), request.marcacaoOriginalId());
-
-        existente.setFuncionarioId(request.funcionarioId());
-        existente.setTipo(request.tipo());
-        if (request.dataHora() != null) {
-            existente.setDataHora(request.dataHora());
-        }
-        existente.setDispositivo(request.dispositivo().trim());
-        if (request.ajuste() != null) {
-            existente.setAjuste(request.ajuste());
-        }
-        existente.setMarcacaoOriginalId(request.marcacaoOriginalId());
-
-        return MarcacaoResponse.fromDomain(marcacaoRepository.save(existente));
-    }
-
-    public void excluir(Long id) {
-        if (!marcacaoRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Marcação", id);
-        }
-        marcacaoRepository.deleteById(id);
-    }
-
-    private Marcacao obterOuFalhar(Long id) {
-        return marcacaoRepository.findById(id)
+        Marcacao marcacao = marcacaoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Marcação", id));
-    }
-
-    private void validarReferencias(Long funcionarioId, Long marcacaoOriginalId) {
-        if (!funcionarioRepository.existsById(funcionarioId)) {
-            throw new ResourceNotFoundException("Funcionário", funcionarioId);
-        }
-        if (marcacaoOriginalId != null && !marcacaoRepository.existsById(marcacaoOriginalId)) {
-            throw new ResourceNotFoundException("Marcação original", marcacaoOriginalId);
-        }
+        return MarcacaoResponse.fromDomain(marcacao);
     }
 }
