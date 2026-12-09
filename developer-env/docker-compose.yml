@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: scp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scp_db
+      POSTGRES_USER: scp_user
+      POSTGRES_PASSWORD: scp_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - scp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U scp_user -d scp_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./scp-api
+      dockerfile: Dockerfile
+    container_name: scp-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/scp_db
+      SPRING_DATASOURCE_USERNAME: scp_user
+      SPRING_DATASOURCE_PASSWORD: scp_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: [ "frontend" ]
+    image: node:22-alpine
+    container_name: scp-frontend
+    working_dir: /app
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npx ng serve --host 0.0.0.0 --poll 2000"
+    depends_on:
+      - backend
+
+volumes:
+  scp_pgdata:
