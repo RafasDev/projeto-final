@@ -1,13 +1,10 @@
 package br.com.scp.application.service;
 
 import br.com.scp.domain.model.ApuracaoDiaria;
-import br.com.scp.domain.model.AutorizacaoHoraExtra;
 import br.com.scp.domain.model.Compensacao;
-import br.com.scp.domain.model.Feriado;
 import br.com.scp.domain.model.Funcionario;
 import br.com.scp.domain.model.Jornada;
 import br.com.scp.domain.model.Marcacao;
-import br.com.scp.domain.model.Solicitacao;
 import br.com.scp.domain.model.enums.FormaCompensacao;
 import br.com.scp.domain.model.enums.StatusSolicitacao;
 import br.com.scp.domain.model.enums.TipoMarcacao;

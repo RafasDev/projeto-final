@@ -1,7 +1,6 @@
 package br.com.scp.infrastructure.security;
 
 import br.com.scp.domain.exception.ForbiddenException;
-import br.com.scp.domain.model.enums.PerfilAcesso;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
