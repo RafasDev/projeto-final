@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/marcacoes")
-@Tag(name = "Marcações", description = "Registro de ponto imutável com comprovante e detecção de inconsistências (UC01)")
+@Tag(name = "Marcações", description = "Registro de ponto imutável com comprovante e detecção de inconsistências ")
 public class MarcacaoController {
 
     private final MarcacaoService marcacaoService;

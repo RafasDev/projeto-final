@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/espelhos")
-@Tag(name = "Espelho de Ponto", description = "Consulta de horas, saldo e espelho de ponto (UC02)")
+@Tag(name = "Espelho de Ponto", description = "Consulta de horas, saldo e espelho de ponto ")
 public class EspelhoPontoController {
 
     private final EspelhoPontoService espelhoPontoService;
@@ -29,7 +29,7 @@ public class EspelhoPontoController {
     }
 
     @GetMapping("/{funcionarioId}")
-    @Operation(summary = "Gera espelho de ponto de um funcionário no período (UC02)")
+    @Operation(summary = "Gera espelho de ponto de um funcionário no período ")
     public ResponseEntity<EspelhoPontoResponse> gerar(
             @PathVariable Long funcionarioId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,

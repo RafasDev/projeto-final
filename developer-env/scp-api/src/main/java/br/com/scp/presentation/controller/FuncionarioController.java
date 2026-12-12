@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/funcionarios")
-@Tag(name = "Funcionários", description = "Cadastro e manutenção de funcionários (UC07)")
+@Tag(name = "Funcionários", description = "Cadastro e manutenção de funcionários ")
 public class FuncionarioController {
 
     private final FuncionarioService funcionarioService;

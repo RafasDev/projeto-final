@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/jornadas")
-@Tag(name = "Jornadas", description = "Cadastro de jornadas de trabalho (UC07)")
+@Tag(name = "Jornadas", description = "Cadastro de jornadas de trabalho ")
 public class JornadaController {
 
     private final JornadaService jornadaService;

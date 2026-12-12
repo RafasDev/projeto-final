@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/usuarios")
 @RequirePerfil(PerfilAcesso.RH)
-@Tag(name = "Usuários", description = "Gerenciamento de credenciais de acesso (UC07 - RH)")
+@Tag(name = "Usuários", description = "Gerenciamento de credenciais de acesso ")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
