@@ -4,7 +4,6 @@ import br.com.scp.application.dto.UsuarioRequest;
 import br.com.scp.application.dto.UsuarioResponse;
 import br.com.scp.application.service.UsuarioService;
 import br.com.scp.domain.model.enums.PerfilAcesso;
-import br.com.scp.infrastructure.security.AuthContextHolder;
 import br.com.scp.infrastructure.security.RequirePerfil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,8 +34,7 @@ public class UsuarioController {
     @PostMapping
     @Operation(summary = "Cria um usuário vinculado a um funcionário")
     public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody UsuarioRequest request) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.criar(request, logadoId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.criar(request));
     }
 
     @GetMapping
@@ -54,7 +52,6 @@ public class UsuarioController {
     @PatchMapping("/{id}/inativar")
     @Operation(summary = "Inativa usuário preservando histórico")
     public ResponseEntity<UsuarioResponse> inativar(@PathVariable Long id) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.ok(usuarioService.inativar(id, logadoId));
+        return ResponseEntity.ok(usuarioService.inativar(id));
     }
 }

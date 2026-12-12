@@ -23,7 +23,6 @@ public class AuthService {
     private final FuncionarioRepository funcionarioRepository;
     private final PasswordHasher passwordHasher;
     private final TokenProvider tokenProvider;
-    private final AuditoriaService auditoriaService;
     private final Clock clock;
 
     public AuthService(
@@ -31,13 +30,11 @@ public class AuthService {
             FuncionarioRepository funcionarioRepository,
             PasswordHasher passwordHasher,
             TokenProvider tokenProvider,
-            AuditoriaService auditoriaService,
             Clock clock) {
         this.usuarioRepository = usuarioRepository;
         this.funcionarioRepository = funcionarioRepository;
         this.passwordHasher = passwordHasher;
         this.tokenProvider = tokenProvider;
-        this.auditoriaService = auditoriaService;
         this.clock = clock;
     }
 
@@ -68,8 +65,7 @@ public class AuthService {
                 usuario.getFuncionarioId(),
                 usuario.getLogin(),
                 funcionario.getNome(),
-                usuario.getPerfil()
-        );
+                usuario.getPerfil());
     }
 
     public UsuarioResponse redefinirSenha(
@@ -85,18 +81,7 @@ public class AuthService {
         String novoSalt = passwordHasher.generateSalt();
         String novoHash = passwordHasher.hash(request.novaSenha(), novoSalt);
         usuario.redefinirSenha(novoHash, novoSalt);
-        Usuario salvo = usuarioRepository.save(usuario);
-
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                usuario.getFuncionarioId(),
-                "USUARIO",
-                "senha_hash",
-                "[PROTEGIDO]",
-                "[REDEFINIDA]",
-                "Redefinição de senha"
-        );
-        return UsuarioResponse.fromDomain(salvo);
+        return UsuarioResponse.fromDomain(usuarioRepository.save(usuario));
     }
 
     public UsuarioResponse obterUsuarioAtual(Long usuarioId) {

@@ -4,7 +4,6 @@ import br.com.scp.application.dto.FuncionarioRequest;
 import br.com.scp.application.dto.FuncionarioResponse;
 import br.com.scp.application.service.FuncionarioService;
 import br.com.scp.domain.model.enums.PerfilAcesso;
-import br.com.scp.infrastructure.security.AuthContextHolder;
 import br.com.scp.infrastructure.security.RequirePerfil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,8 +35,7 @@ public class FuncionarioController {
     @RequirePerfil(PerfilAcesso.RH)
     @Operation(summary = "Cadastra um funcionário e inicializa seu banco de horas")
     public ResponseEntity<FuncionarioResponse> criar(@Valid @RequestBody FuncionarioRequest request) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(funcionarioService.criar(request, logadoId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(funcionarioService.criar(request));
     }
 
     @GetMapping
@@ -57,15 +55,13 @@ public class FuncionarioController {
     @Operation(summary = "Atualiza os dados de um funcionário")
     public ResponseEntity<FuncionarioResponse> atualizar(
             @PathVariable Long id, @Valid @RequestBody FuncionarioRequest request) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.ok(funcionarioService.atualizar(id, request, logadoId));
+        return ResponseEntity.ok(funcionarioService.atualizar(id, request));
     }
 
     @PatchMapping("/{id}/inativar")
     @RequirePerfil(PerfilAcesso.RH)
     @Operation(summary = "Inativa funcionário preservando todo o histórico de ponto")
     public ResponseEntity<FuncionarioResponse> inativar(@PathVariable Long id) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.ok(funcionarioService.inativar(id, logadoId));
+        return ResponseEntity.ok(funcionarioService.inativar(id));
     }
 }

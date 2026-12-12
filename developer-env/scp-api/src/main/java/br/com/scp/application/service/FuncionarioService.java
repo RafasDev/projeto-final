@@ -19,22 +19,19 @@ public class FuncionarioService {
     private final JornadaRepository jornadaRepository;
     private final BancoHorasRepository bancoHorasRepository;
     private final UsuarioRepository usuarioRepository;
-    private final AuditoriaService auditoriaService;
 
     public FuncionarioService(
             FuncionarioRepository funcionarioRepository,
             JornadaRepository jornadaRepository,
             BancoHorasRepository bancoHorasRepository,
-            UsuarioRepository usuarioRepository,
-            AuditoriaService auditoriaService) {
+            UsuarioRepository usuarioRepository) {
         this.funcionarioRepository = funcionarioRepository;
         this.jornadaRepository = jornadaRepository;
         this.bancoHorasRepository = bancoHorasRepository;
         this.usuarioRepository = usuarioRepository;
-        this.auditoriaService = auditoriaService;
     }
 
-    public FuncionarioResponse criar(FuncionarioRequest request, Long usuarioLogadoId) {
+    public FuncionarioResponse criar(FuncionarioRequest request) {
         String matricula = request.matricula().trim();
         String email = request.email().trim().toLowerCase();
 
@@ -56,21 +53,9 @@ public class FuncionarioService {
                 request.formaCompensacao(),
                 request.ativo() != null ? request.ativo() : Boolean.TRUE,
                 request.jornadaId(),
-                request.gestorId()
-        );
+                request.gestorId());
         Funcionario salvo = funcionarioRepository.save(funcionario);
-        // Composição 1-1 do DER/Diagrama de Classes: todo funcionário possui um BancoHoras.
         bancoHorasRepository.save(new BancoHoras(salvo.getId(), 0));
-
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                salvo.getId(),
-                "FUNCIONARIO",
-                "criacao",
-                null,
-                salvo.getMatricula() + " - " + salvo.getNome(),
-                "Cadastro de funcionário"
-        );
         return FuncionarioResponse.fromDomain(salvo);
     }
 
@@ -84,7 +69,7 @@ public class FuncionarioService {
         return FuncionarioResponse.fromDomain(obterOuFalhar(id));
     }
 
-    public FuncionarioResponse atualizar(Long id, FuncionarioRequest request, Long usuarioLogadoId) {
+    public FuncionarioResponse atualizar(Long id, FuncionarioRequest request) {
         Funcionario existente = obterOuFalhar(id);
         String matricula = request.matricula().trim();
         String email = request.email().trim().toLowerCase();
@@ -98,8 +83,6 @@ public class FuncionarioService {
             throw new DuplicateResourceException("Já existe funcionário com o e-mail: " + email);
         }
         validarReferencias(request.jornadaId(), request.gestorId(), id);
-
-        String resumoAnterior = existente.getNome() + " | " + existente.getPerfil() + " | " + existente.getFormaCompensacao();
 
         existente.setMatricula(matricula);
         existente.setNome(request.nome().trim());
@@ -123,20 +106,10 @@ public class FuncionarioService {
             usuarioRepository.save(usuario);
         });
 
-        String resumoNovo = salvo.getNome() + " | " + salvo.getPerfil() + " | " + salvo.getFormaCompensacao();
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                salvo.getId(),
-                "FUNCIONARIO",
-                "atualizacao",
-                resumoAnterior,
-                resumoNovo,
-                "Atualização cadastral de funcionário"
-        );
         return FuncionarioResponse.fromDomain(salvo);
     }
 
-    public FuncionarioResponse inativar(Long id, Long usuarioLogadoId) {
+    public FuncionarioResponse inativar(Long id) {
         Funcionario funcionario = obterOuFalhar(id);
         funcionario.setAtivo(Boolean.FALSE);
         Funcionario salvo = funcionarioRepository.save(funcionario);
@@ -146,15 +119,6 @@ public class FuncionarioService {
             usuarioRepository.save(usuario);
         });
 
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                id,
-                "FUNCIONARIO",
-                "ativo",
-                "true",
-                "false",
-                "Inativação de funcionário preservando histórico"
-        );
         return FuncionarioResponse.fromDomain(salvo);
     }
 

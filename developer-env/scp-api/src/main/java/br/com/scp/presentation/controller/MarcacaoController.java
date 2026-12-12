@@ -41,7 +41,7 @@ public class MarcacaoController {
             throw new ForbiddenException("Você só pode registrar ponto para si mesmo.");
         }
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(marcacaoService.registrar(request, user.usuarioId()));
+                .body(marcacaoService.registrar(request));
     }
 
     @GetMapping

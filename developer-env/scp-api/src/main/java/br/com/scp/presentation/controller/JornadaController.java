@@ -4,7 +4,6 @@ import br.com.scp.application.dto.JornadaRequest;
 import br.com.scp.application.dto.JornadaResponse;
 import br.com.scp.application.service.JornadaService;
 import br.com.scp.domain.model.enums.PerfilAcesso;
-import br.com.scp.infrastructure.security.AuthContextHolder;
 import br.com.scp.infrastructure.security.RequirePerfil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,8 +35,7 @@ public class JornadaController {
     @RequirePerfil(PerfilAcesso.RH)
     @Operation(summary = "Cria uma jornada de trabalho")
     public ResponseEntity<JornadaResponse> criar(@Valid @RequestBody JornadaRequest request) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(jornadaService.criar(request, logadoId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(jornadaService.criar(request));
     }
 
     @GetMapping
@@ -57,16 +55,14 @@ public class JornadaController {
     @Operation(summary = "Atualiza uma jornada")
     public ResponseEntity<JornadaResponse> atualizar(
             @PathVariable Long id, @Valid @RequestBody JornadaRequest request) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        return ResponseEntity.ok(jornadaService.atualizar(id, request, logadoId));
+        return ResponseEntity.ok(jornadaService.atualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
     @RequirePerfil(PerfilAcesso.RH)
     @Operation(summary = "Exclui jornada sem funcionários vinculados")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        Long logadoId = AuthContextHolder.require().usuarioId();
-        jornadaService.excluir(id, logadoId);
+        jornadaService.excluir(id);
         return ResponseEntity.noContent().build();
     }
 }

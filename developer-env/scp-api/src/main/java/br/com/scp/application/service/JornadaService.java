@@ -13,18 +13,15 @@ public class JornadaService {
 
     private final JornadaRepository jornadaRepository;
     private final FuncionarioRepository funcionarioRepository;
-    private final AuditoriaService auditoriaService;
 
     public JornadaService(
             JornadaRepository jornadaRepository,
-            FuncionarioRepository funcionarioRepository,
-            AuditoriaService auditoriaService) {
+            FuncionarioRepository funcionarioRepository) {
         this.jornadaRepository = jornadaRepository;
         this.funcionarioRepository = funcionarioRepository;
-        this.auditoriaService = auditoriaService;
     }
 
-    public JornadaResponse criar(JornadaRequest request, Long usuarioLogadoId) {
+    public JornadaResponse criar(JornadaRequest request) {
         validarHorarios(request);
         Jornada jornada = new Jornada(
                 null,
@@ -33,12 +30,8 @@ public class JornadaService {
                 request.horaEntrada(),
                 request.horaSaida(),
                 request.intervaloMinutos(),
-                request.diasTrabalho()
-        );
-        Jornada salva = jornadaRepository.save(jornada);
-        auditoriaService.registrar(
-                usuarioLogadoId, null, "JORNADA", "criacao", null, salva.getNome(), "Cadastro de jornada");
-        return JornadaResponse.fromDomain(salva);
+                request.diasTrabalho());
+        return JornadaResponse.fromDomain(jornadaRepository.save(jornada));
     }
 
     public List<JornadaResponse> listar() {
@@ -51,30 +44,24 @@ public class JornadaService {
         return JornadaResponse.fromDomain(obterOuFalhar(id));
     }
 
-    public JornadaResponse atualizar(Long id, JornadaRequest request, Long usuarioLogadoId) {
+    public JornadaResponse atualizar(Long id, JornadaRequest request) {
         validarHorarios(request);
         Jornada existente = obterOuFalhar(id);
-        String anterior = existente.getNome();
         existente.setNome(request.nome().trim());
         existente.setCargaHorariaDiariaMinutos(request.cargaHorariaDiariaMinutos());
         existente.setHoraEntrada(request.horaEntrada());
         existente.setHoraSaida(request.horaSaida());
         existente.setIntervaloMinutos(request.intervaloMinutos());
         existente.setDiasTrabalho(request.diasTrabalho());
-        Jornada salva = jornadaRepository.save(existente);
-        auditoriaService.registrar(
-                usuarioLogadoId, null, "JORNADA", "atualizacao", anterior, salva.getNome(), "Atualização de jornada");
-        return JornadaResponse.fromDomain(salva);
+        return JornadaResponse.fromDomain(jornadaRepository.save(existente));
     }
 
-    public void excluir(Long id, Long usuarioLogadoId) {
-        Jornada existente = obterOuFalhar(id);
+    public void excluir(Long id) {
+        obterOuFalhar(id);
         if (funcionarioRepository.existsByJornadaId(id)) {
             throw new BusinessRuleException("Não é possível excluir uma jornada vinculada a funcionários.");
         }
         jornadaRepository.deleteById(id);
-        auditoriaService.registrar(
-                usuarioLogadoId, null, "JORNADA", "exclusao", existente.getNome(), null, "Exclusão de jornada");
     }
 
     private Jornada obterOuFalhar(Long id) {

@@ -43,7 +43,7 @@ public class SolicitacaoController {
             throw new ForbiddenException("Você só pode abrir solicitações para si mesmo.");
         }
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(solicitacaoService.criar(request, user.usuarioId()));
+                .body(solicitacaoService.criar(request));
     }
 
     @GetMapping
@@ -75,6 +75,6 @@ public class SolicitacaoController {
             @RequestBody @Valid DecisaoSolicitacaoRequest request) {
         AuthenticatedUser user = AuthContextHolder.require();
         return ResponseEntity.ok(
-                solicitacaoService.decidir(id, request, user.funcionarioId(), user.perfil(), user.usuarioId()));
+                solicitacaoService.decidir(id, request, user.funcionarioId(), user.perfil()));
     }
 }

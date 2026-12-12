@@ -1,6 +1,5 @@
 package br.com.scp.application.service;
 
-import br.com.scp.application.dto.InconsistenciaResponse;
 import br.com.scp.application.dto.MarcacaoComprovanteResponse;
 import br.com.scp.application.dto.MarcacaoRequest;
 import br.com.scp.application.dto.MarcacaoResponse;
@@ -18,31 +17,21 @@ public class MarcacaoService {
 
     private final MarcacaoRepository marcacaoRepository;
     private final FuncionarioRepository funcionarioRepository;
-    private final InconsistenciaService inconsistenciaService;
     private final ApuracaoDiariaService apuracaoDiariaService;
-    private final AuditoriaService auditoriaService;
     private final Clock clock;
 
     public MarcacaoService(
             MarcacaoRepository marcacaoRepository,
             FuncionarioRepository funcionarioRepository,
-            InconsistenciaService inconsistenciaService,
             ApuracaoDiariaService apuracaoDiariaService,
-            AuditoriaService auditoriaService,
             Clock clock) {
         this.marcacaoRepository = marcacaoRepository;
         this.funcionarioRepository = funcionarioRepository;
-        this.inconsistenciaService = inconsistenciaService;
         this.apuracaoDiariaService = apuracaoDiariaService;
-        this.auditoriaService = auditoriaService;
         this.clock = clock;
     }
 
-    /**
-     * UC01: registra ponto usando hora do servidor (RF08), emite comprovante (RF13)
-     * e sinaliza inconsistências (RF14). Marcações nunca são editadas ou apagadas (RN02/RF10).
-     */
-    public MarcacaoComprovanteResponse registrar(MarcacaoRequest request, Long usuarioLogadoId) {
+    public MarcacaoComprovanteResponse registrar(MarcacaoRequest request) {
         Funcionario funcionario = funcionarioRepository.findById(request.funcionarioId())
                 .orElseThrow(() -> new ResourceNotFoundException("Funcionário", request.funcionarioId()));
         if (!Boolean.TRUE.equals(funcionario.getAtivo())) {
@@ -60,26 +49,13 @@ public class MarcacaoService {
                 agora,
                 request.dispositivo().trim(),
                 Boolean.FALSE,
-                request.marcacaoOriginalId()
-        );
+                request.marcacaoOriginalId());
         Marcacao salva = marcacaoRepository.save(nova);
 
-        List<InconsistenciaResponse> inconsistencias =
-                inconsistenciaService.detectar(funcionario.getId(), agora.toLocalDate());
         apuracaoDiariaService.apurarDia(funcionario.getId(), agora.toLocalDate());
 
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                funcionario.getId(),
-                "MARCACAO",
-                "registro",
-                null,
-                salva.getTipo() + " @ " + salva.getDataHora(),
-                "Registro de ponto via " + salva.getDispositivo()
-        );
-
         String comprovante = salva.emitirComprovante(funcionario.getNome(), funcionario.getMatricula());
-        return new MarcacaoComprovanteResponse(MarcacaoResponse.fromDomain(salva), comprovante, inconsistencias);
+        return new MarcacaoComprovanteResponse(MarcacaoResponse.fromDomain(salva), comprovante, List.of());
     }
 
     public List<MarcacaoResponse> listar(Long funcionarioId) {

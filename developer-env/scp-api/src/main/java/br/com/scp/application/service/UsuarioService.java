@@ -16,20 +16,17 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final FuncionarioRepository funcionarioRepository;
     private final PasswordHasher passwordHasher;
-    private final AuditoriaService auditoriaService;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             FuncionarioRepository funcionarioRepository,
-            PasswordHasher passwordHasher,
-            AuditoriaService auditoriaService) {
+            PasswordHasher passwordHasher) {
         this.usuarioRepository = usuarioRepository;
         this.funcionarioRepository = funcionarioRepository;
         this.passwordHasher = passwordHasher;
-        this.auditoriaService = auditoriaService;
     }
 
-    public UsuarioResponse criar(UsuarioRequest request, Long usuarioLogadoId) {
+    public UsuarioResponse criar(UsuarioRequest request) {
         String login = request.login().trim().toLowerCase();
         if (usuarioRepository.existsByLogin(login)) {
             throw new DuplicateResourceException("Já existe usuário com o login: " + login);
@@ -58,16 +55,6 @@ public class UsuarioService {
             funcionario.setPerfil(request.perfil());
             funcionarioRepository.save(funcionario);
         }
-
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                funcionario.getId(),
-                "USUARIO",
-                "criacao",
-                null,
-                login + " (" + request.perfil() + ")",
-                "Cadastro de usuário"
-        );
         return UsuarioResponse.fromDomain(salvo);
     }
 
@@ -83,20 +70,10 @@ public class UsuarioService {
         return UsuarioResponse.fromDomain(usuario);
     }
 
-    public UsuarioResponse inativar(Long id, Long usuarioLogadoId) {
+    public UsuarioResponse inativar(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
         usuario.inativar();
-        Usuario salvo = usuarioRepository.save(usuario);
-        auditoriaService.registrar(
-                usuarioLogadoId,
-                usuario.getFuncionarioId(),
-                "USUARIO",
-                "ativo",
-                "true",
-                "false",
-                "Inativação de usuário"
-        );
-        return UsuarioResponse.fromDomain(salvo);
+        return UsuarioResponse.fromDomain(usuarioRepository.save(usuario));
     }
 }
