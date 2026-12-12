@@ -55,7 +55,7 @@ public class MarcacaoService {
         apuracaoDiariaService.apurarDia(funcionario.getId(), agora.toLocalDate());
 
         String comprovante = salva.emitirComprovante(funcionario.getNome(), funcionario.getMatricula());
-        return new MarcacaoComprovanteResponse(MarcacaoResponse.fromDomain(salva), comprovante, List.of());
+        return new MarcacaoComprovanteResponse(MarcacaoResponse.fromDomain(salva), comprovante);
     }
 
     public List<MarcacaoResponse> listar(Long funcionarioId) {
