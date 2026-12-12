@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/solicitacoes")
-@Tag(name = "Solicitações", description = "Solicitação e decisão de ajustes e ausências (UC03, UC04, UC08)")
+@Tag(name = "Solicitações", description = "Solicitação e decisão de ajustes e ausências")
 public class SolicitacaoController {
 
     private final SolicitacaoService solicitacaoService;
@@ -36,8 +36,8 @@ public class SolicitacaoController {
     }
 
     @PostMapping
-    @Operation(summary = "Cria uma solicitação de ajuste ou ausência (UC03)")
-    public ResponseEntity<SolicitacaoResponse> criar(@Valid @RequestBody SolicitacaoRequest request) {
+    @Operation(summary = "Cria uma solicitação de ajuste ou ausência")
+    public ResponseEntity<SolicitacaoResponse> criar(@RequestBody @Valid SolicitacaoRequest request) {
         AuthenticatedUser user = AuthContextHolder.require();
         if (user.perfil() != PerfilAcesso.RH && !user.funcionarioId().equals(request.funcionarioId())) {
             throw new ForbiddenException("Você só pode abrir solicitações para si mesmo.");
@@ -68,20 +68,13 @@ public class SolicitacaoController {
     }
 
     @PostMapping("/{id}/decisao")
-    @RequirePerfil({PerfilAcesso.GESTOR, PerfilAcesso.RH})
-    @Operation(summary = "Decide solicitação no nível Gestor ou RH (UC04, UC08, RN10–RN12)")
+    @RequirePerfil({ PerfilAcesso.GESTOR, PerfilAcesso.RH })
+    @Operation(summary = "Aprova ou rejeita solicitação (Gestor ou RH)")
     public ResponseEntity<SolicitacaoResponse> decidir(
-            @PathVariable Long id, @Valid @RequestBody DecisaoSolicitacaoRequest request) {
+            @PathVariable Long id,
+            @RequestBody @Valid DecisaoSolicitacaoRequest request) {
         AuthenticatedUser user = AuthContextHolder.require();
-        Long decisorId = user.funcionarioId();
         return ResponseEntity.ok(
-                solicitacaoService.decidir(id, request, decisorId, user.perfil(), user.usuarioId()));
-    }
-
-    @PostMapping("/encaminhar-vencidas")
-    @RequirePerfil(PerfilAcesso.RH)
-    @Operation(summary = "Encaminha ao RH os ajustes com prazo do gestor vencido (RN12)")
-    public ResponseEntity<List<SolicitacaoResponse>> encaminharVencidas() {
-        return ResponseEntity.ok(solicitacaoService.encaminharAjustesVencidos());
+                solicitacaoService.decidir(id, request, user.funcionarioId(), user.perfil(), user.usuarioId()));
     }
 }
