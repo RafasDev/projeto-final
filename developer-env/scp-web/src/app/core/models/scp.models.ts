@@ -126,3 +126,35 @@ export interface UsuarioResponse {
   ativo: boolean;
   ultimoAcesso?: string | null;
 }
+
+export interface DiaApuradoResponse {
+  data: string;
+  feriado: boolean;
+  falta: boolean;
+  faltaJustificada: boolean;
+  minutosTrabalhados: number;
+  minutosPrevistos: number;
+  atrasoMinutos: number;
+  horasExtrasMinutos: number;
+  saldoMinutos: number;
+  horasTrabalhadasFormatado: string;
+  marcacoes: MarcacaoResponse[];
+}
+
+export interface EspelhoPontoResponse {
+  funcionarioId: number;
+  funcionarioNome: string;
+  inicio: string;
+  fim: string;
+  totalMinutosTrabalhados: number;
+  totalMinutosPrevistos: number;
+  totalAtrasoMinutos: number;
+  totalHorasExtrasMinutos: number;
+  totalFaltasInjustificadas: number;
+  totalFaltasJustificadas: number;
+  saldoBancoHorasMinutos: number;
+  saldoTotalMinutos: number;
+  totalTrabalhadoFormatado: string;
+  saldoFormatado: string;
+  dias: DiaApuradoResponse[];
+}

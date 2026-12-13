@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
 
-@Schema(description = "Resumo de espelho de ponto de um funcionário em um período (UC02)")
+@Schema(description = "Resumo de espelho de ponto de um funcionário em um período")
 public record EspelhoPontoResponse(
         @Schema(example = "1") Long funcionarioId,
         @Schema(example = "Ana Beatriz Souza") String funcionarioNome,
