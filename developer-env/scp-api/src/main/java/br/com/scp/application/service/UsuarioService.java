@@ -3,6 +3,7 @@ package br.com.scp.application.service;
 import br.com.scp.application.dto.UsuarioRequest;
 import br.com.scp.application.dto.UsuarioResponse;
 import br.com.scp.application.port.PasswordHasher;
+import br.com.scp.domain.exception.BusinessRuleException;
 import br.com.scp.domain.exception.DuplicateResourceException;
 import br.com.scp.domain.exception.ResourceNotFoundException;
 import br.com.scp.domain.model.Funcionario;
@@ -48,8 +49,7 @@ public class UsuarioService {
                 salt,
                 request.perfil(),
                 Boolean.TRUE,
-                null
-        );
+                null);
         Usuario salvo = usuarioRepository.save(usuario);
         if (funcionario.getPerfil() != request.perfil()) {
             funcionario.setPerfil(request.perfil());
@@ -70,7 +70,10 @@ public class UsuarioService {
         return UsuarioResponse.fromDomain(usuario);
     }
 
-    public UsuarioResponse inativar(Long id) {
+    public UsuarioResponse inativar(Long id, Long usuarioLogadoId) {
+        if (id.equals(usuarioLogadoId)) {
+            throw new BusinessRuleException("Não é possível inativar a própria conta.");
+        }
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário", id));
         usuario.inativar();

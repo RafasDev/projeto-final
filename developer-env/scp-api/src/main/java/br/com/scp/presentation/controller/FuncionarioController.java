@@ -4,6 +4,7 @@ import br.com.scp.application.dto.FuncionarioRequest;
 import br.com.scp.application.dto.FuncionarioResponse;
 import br.com.scp.application.service.FuncionarioService;
 import br.com.scp.domain.model.enums.PerfilAcesso;
+import br.com.scp.infrastructure.security.AuthContextHolder;
 import br.com.scp.infrastructure.security.RequirePerfil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,8 +61,9 @@ public class FuncionarioController {
 
     @PatchMapping("/{id}/inativar")
     @RequirePerfil(PerfilAcesso.RH)
-    @Operation(summary = "Inativa funcionário preservando todo o histórico de ponto")
+    @Operation(summary = "Inativa funcionário preservando histórico")
     public ResponseEntity<FuncionarioResponse> inativar(@PathVariable Long id) {
-        return ResponseEntity.ok(funcionarioService.inativar(id));
+        Long funcionarioLogadoId = AuthContextHolder.require().funcionarioId();
+        return ResponseEntity.ok(funcionarioService.inativar(id, funcionarioLogadoId));
     }
 }

@@ -22,6 +22,7 @@ import br.com.scp.domain.repository.MarcacaoRepository;
 import br.com.scp.domain.repository.SolicitacaoRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 public class SolicitacaoService {
@@ -59,8 +60,19 @@ public class SolicitacaoService {
                 throw new BusinessRuleException(
                         "Para solicitações de ajuste, tipoMarcacao e horarioCorreto são obrigatórios.");
             }
-            if (request.marcacaoOriginalId() != null && !marcacaoRepository.existsById(request.marcacaoOriginalId())) {
-                throw new ResourceNotFoundException("Marcação original", request.marcacaoOriginalId());
+            if (request.marcacaoOriginalId() == null) {
+                boolean jaExisteTipoNoDia = marcacaoRepository
+                        .findByFuncionarioIdAndDataHoraBetween(
+                                solicitante.getId(),
+                                request.dataReferencia().atStartOfDay(),
+                                request.dataReferencia().atTime(LocalTime.MAX))
+                        .stream()
+                        .anyMatch(m -> m.getTipo() == request.tipoMarcacao());
+
+                if (jaExisteTipoNoDia) {
+                    throw new BusinessRuleException(
+                            "Já existe uma marcação do tipo " + request.tipoMarcacao() + " nesta data.");
+                }
             }
 
             NivelDecisao nivel = (solicitante.getPerfil() == PerfilAcesso.GESTOR

@@ -4,6 +4,7 @@ import br.com.scp.application.dto.UsuarioRequest;
 import br.com.scp.application.dto.UsuarioResponse;
 import br.com.scp.application.service.UsuarioService;
 import br.com.scp.domain.model.enums.PerfilAcesso;
+import br.com.scp.infrastructure.security.AuthContextHolder;
 import br.com.scp.infrastructure.security.RequirePerfil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,6 +53,7 @@ public class UsuarioController {
     @PatchMapping("/{id}/inativar")
     @Operation(summary = "Inativa usuário preservando histórico")
     public ResponseEntity<UsuarioResponse> inativar(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.inativar(id));
+        Long logadoId = AuthContextHolder.require().usuarioId();
+        return ResponseEntity.ok(usuarioService.inativar(id, logadoId));
     }
 }

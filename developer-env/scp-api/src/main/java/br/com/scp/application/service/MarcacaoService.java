@@ -10,7 +10,9 @@ import br.com.scp.domain.model.Marcacao;
 import br.com.scp.domain.repository.FuncionarioRepository;
 import br.com.scp.domain.repository.MarcacaoRepository;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 public class MarcacaoService {
@@ -42,6 +44,19 @@ public class MarcacaoService {
         }
 
         LocalDateTime agora = LocalDateTime.now(clock);
+        LocalDate hoje = agora.toLocalDate();
+
+        boolean jaRegistrouTipoHoje = marcacaoRepository
+                .findByFuncionarioIdAndDataHoraBetween(
+                        funcionario.getId(), hoje.atStartOfDay(), hoje.atTime(LocalTime.MAX))
+                .stream()
+                .anyMatch(m -> m.getTipo() == request.tipo());
+
+        if (jaRegistrouTipoHoje) {
+            throw new BusinessRuleException(
+                    "Já existe uma marcação do tipo " + request.tipo() + " registrada hoje.");
+        }
+
         Marcacao nova = new Marcacao(
                 null,
                 request.funcionarioId(),
@@ -52,7 +67,7 @@ public class MarcacaoService {
                 request.marcacaoOriginalId());
         Marcacao salva = marcacaoRepository.save(nova);
 
-        apuracaoDiariaService.apurarDia(funcionario.getId(), agora.toLocalDate());
+        apuracaoDiariaService.apurarDia(funcionario.getId(), hoje);
 
         String comprovante = salva.emitirComprovante(funcionario.getNome(), funcionario.getMatricula());
         return new MarcacaoComprovanteResponse(MarcacaoResponse.fromDomain(salva), comprovante);

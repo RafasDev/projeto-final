@@ -109,7 +109,10 @@ public class FuncionarioService {
         return FuncionarioResponse.fromDomain(salvo);
     }
 
-    public FuncionarioResponse inativar(Long id) {
+    public FuncionarioResponse inativar(Long id, Long funcionarioLogadoId) {
+        if (id.equals(funcionarioLogadoId)) {
+            throw new BusinessRuleException("Não é possível inativar o próprio cadastro.");
+        }
         Funcionario funcionario = obterOuFalhar(id);
         funcionario.setAtivo(Boolean.FALSE);
         Funcionario salvo = funcionarioRepository.save(funcionario);
