@@ -6,8 +6,9 @@ import {
   FuncionarioResponse,
   JornadaResponse,
   PerfilAcesso,
-  UsuarioResponse
+  UsuarioResponse,
 } from '../../core/models/scp.models';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-admin',
@@ -19,7 +20,11 @@ import {
         <button class="tab" [class.active]="aba() === 'JORNADAS'" (click)="aba.set('JORNADAS')">
           Jornadas ({{ jornadas().length }})
         </button>
-        <button class="tab" [class.active]="aba() === 'FUNCIONARIOS'" (click)="aba.set('FUNCIONARIOS')">
+        <button
+          class="tab"
+          [class.active]="aba() === 'FUNCIONARIOS'"
+          (click)="aba.set('FUNCIONARIOS')"
+        >
           Funcionários ({{ funcionarios().length }})
         </button>
         <button class="tab" [class.active]="aba() === 'USUARIOS'" (click)="aba.set('USUARIOS')">
@@ -41,11 +46,21 @@ import {
             <div class="grid-4">
               <div class="form-group">
                 <label>Nome</label>
-                <input name="nomeJornada" [(ngModel)]="jornadaForm.nome" required placeholder="Ex: Comercial 8h" />
+                <input
+                  name="nomeJornada"
+                  [(ngModel)]="jornadaForm.nome"
+                  required
+                  placeholder="Ex: Comercial 8h"
+                />
               </div>
               <div class="form-group">
                 <label>Carga Diária (min)</label>
-                <input type="number" name="carga" [(ngModel)]="jornadaForm.cargaHorariaDiariaMinutos" required />
+                <input
+                  type="number"
+                  name="carga"
+                  [(ngModel)]="jornadaForm.cargaHorariaDiariaMinutos"
+                  required
+                />
               </div>
               <div class="form-group">
                 <label>Entrada</label>
@@ -60,7 +75,12 @@ import {
             <div class="grid-2">
               <div class="form-group">
                 <label>Intervalo (min)</label>
-                <input type="number" name="intervalo" [(ngModel)]="jornadaForm.intervaloMinutos" required />
+                <input
+                  type="number"
+                  name="intervalo"
+                  [(ngModel)]="jornadaForm.intervaloMinutos"
+                  required
+                />
               </div>
               <div class="form-group">
                 <label>Dias de Trabalho</label>
@@ -105,7 +125,9 @@ import {
                   <td>{{ j.cargaHorariaDiariaMinutos }} min ({{ j.intervaloMinutos }} min int.)</td>
                   <td>{{ j.diasTrabalho.length }} dias/sem</td>
                   <td>
-                    <button class="btn btn-danger btn-xs" (click)="excluirJornada(j.id)">Excluir</button>
+                    <button class="btn btn-danger btn-xs" (click)="excluirJornada(j.id)">
+                      Excluir
+                    </button>
                   </td>
                 </tr>
               }
@@ -121,7 +143,12 @@ import {
             <div class="grid-4">
               <div class="form-group">
                 <label>Matrícula</label>
-                <input name="matricula" [(ngModel)]="funcForm.matricula" required placeholder="MAT-004" />
+                <input
+                  name="matricula"
+                  [(ngModel)]="funcForm.matricula"
+                  required
+                  placeholder="MAT-004"
+                />
               </div>
               <div class="form-group">
                 <label>Nome Completo</label>
@@ -195,15 +222,21 @@ import {
                   <td>{{ f.matricula }}</td>
                   <td>{{ f.nome }}</td>
                   <td>{{ f.cargo }}</td>
-                  <td><span class="badge badge-blue">{{ f.perfil }}</span></td>
+                  <td>
+                    <span class="badge badge-blue">{{ f.perfil }}</span>
+                  </td>
                   <td>
                     <span class="badge" [class]="f.ativo ? 'badge-green' : 'badge-red'">
                       {{ f.ativo ? 'Ativo' : 'Inativo' }}
                     </span>
                   </td>
                   <td>
-                    @if (f.ativo) {
-                      <button class="btn btn-danger btn-xs" (click)="inativarFuncionario(f.id)">Inativar</button>
+                    @if (f.ativo && f.id !== auth.session()?.funcionarioId) {
+                      <button class="btn btn-danger btn-xs" (click)="inativarFuncionario(f.id)">
+                        Inativar
+                      </button>
+                    } @else if (f.id === auth.session()?.funcionarioId) {
+                      <span class="muted">Conta atual</span>
                     }
                   </td>
                 </tr>
@@ -234,7 +267,12 @@ import {
               </div>
               <div class="form-group">
                 <label>Login</label>
-                <input name="loginUser" [(ngModel)]="usuarioForm.login" required placeholder="nome.sobrenome" />
+                <input
+                  name="loginUser"
+                  [(ngModel)]="usuarioForm.login"
+                  required
+                  placeholder="nome.sobrenome"
+                />
               </div>
               <div class="form-group">
                 <label>Senha Inicial</label>
@@ -275,15 +313,21 @@ import {
                   <td>{{ u.id }}</td>
                   <td>{{ u.login }}</td>
                   <td>{{ nomeFuncionario(u.funcionarioId) }}</td>
-                  <td><span class="badge badge-blue">{{ u.perfil }}</span></td>
+                  <td>
+                    <span class="badge badge-blue">{{ u.perfil }}</span>
+                  </td>
                   <td>
                     <span class="badge" [class]="u.ativo ? 'badge-green' : 'badge-red'">
                       {{ u.ativo ? 'Ativo' : 'Inativo' }}
                     </span>
                   </td>
                   <td>
-                    @if (u.ativo) {
-                      <button class="btn btn-danger btn-xs" (click)="inativarUsuario(u.id)">Inativar</button>
+                    @if (u.ativo && u.id !== auth.session()?.usuarioId) {
+                      <button class="btn btn-danger btn-xs" (click)="inativarUsuario(u.id)">
+                        Inativar
+                      </button>
+                    } @else if (u.id === auth.session()?.usuarioId) {
+                      <span class="muted">Conta atual</span>
                     }
                   </td>
                 </tr>
@@ -294,18 +338,50 @@ import {
       }
     </div>
   `,
-  styles: [`
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-    .tab { padding: 10px 18px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; color: #475569; }
-    .tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .days-row { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
-    .day-check { display: flex; align-items: center; gap: 4px; font-weight: 400; font-size: 0.85rem; }
-    .btn-xs { padding: 4px 10px; font-size: 0.8rem; }
-  `]
+  styles: [
+    `
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .tab {
+        padding: 10px 18px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #475569;
+      }
+      .tab.active {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+      }
+      .days-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 6px;
+      }
+      .day-check {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 400;
+        font-size: 0.85rem;
+      }
+      .btn-xs {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+      }
+    `,
+  ],
 })
 export class AdminComponent implements OnInit {
   private api = inject(ApiService);
-
+  auth = inject(AuthService);
   aba = signal<'JORNADAS' | 'FUNCIONARIOS' | 'USUARIOS'>('FUNCIONARIOS');
   jornadas = signal<JornadaResponse[]>([]);
   funcionarios = signal<FuncionarioResponse[]>([]);
@@ -320,7 +396,7 @@ export class AdminComponent implements OnInit {
     { valor: 'THURSDAY', label: 'Qui' },
     { valor: 'FRIDAY', label: 'Sex' },
     { valor: 'SATURDAY', label: 'Sáb' },
-    { valor: 'SUNDAY', label: 'Dom' }
+    { valor: 'SUNDAY', label: 'Dom' },
   ];
 
   jornadaForm = {
@@ -329,7 +405,7 @@ export class AdminComponent implements OnInit {
     horaEntrada: '08:00',
     horaSaida: '17:00',
     intervaloMinutos: 60,
-    diasTrabalho: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY']
+    diasTrabalho: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
   };
 
   funcForm: {
@@ -349,7 +425,7 @@ export class AdminComponent implements OnInit {
     perfil: 'FUNCIONARIO',
     formaCompensacao: 'BANCO_DE_HORAS',
     jornadaId: 1,
-    gestorId: null
+    gestorId: null,
   };
 
   usuarioForm: {
@@ -361,7 +437,7 @@ export class AdminComponent implements OnInit {
     funcionarioId: 0,
     login: '',
     senha: '',
-    perfil: 'FUNCIONARIO'
+    perfil: 'FUNCIONARIO',
   };
 
   ngOnInit() {
@@ -375,13 +451,13 @@ export class AdminComponent implements OnInit {
         if (lista.length > 0 && !lista.some((j) => j.id === this.funcForm.jornadaId)) {
           this.funcForm.jornadaId = lista[0].id;
         }
-      }
+      },
     });
     this.api.listarFuncionarios().subscribe({
-      next: (lista) => this.funcionarios.set(lista)
+      next: (lista) => this.funcionarios.set(lista),
     });
     this.api.listarUsuarios().subscribe({
-      next: (lista) => this.usuarios.set(lista)
+      next: (lista) => this.usuarios.set(lista),
     });
   }
 
@@ -397,22 +473,28 @@ export class AdminComponent implements OnInit {
   salvarJornada() {
     this.limparAlertas();
     const entrada =
-      this.jornadaForm.horaEntrada.length === 5 ? `${this.jornadaForm.horaEntrada}:00` : this.jornadaForm.horaEntrada;
+      this.jornadaForm.horaEntrada.length === 5
+        ? `${this.jornadaForm.horaEntrada}:00`
+        : this.jornadaForm.horaEntrada;
     const saida =
-      this.jornadaForm.horaSaida.length === 5 ? `${this.jornadaForm.horaSaida}:00` : this.jornadaForm.horaSaida;
+      this.jornadaForm.horaSaida.length === 5
+        ? `${this.jornadaForm.horaSaida}:00`
+        : this.jornadaForm.horaSaida;
 
-    this.api.criarJornada({
-      ...this.jornadaForm,
-      horaEntrada: entrada,
-      horaSaida: saida
-    }).subscribe({
-      next: () => {
-        this.sucesso.set('Jornada cadastrada.');
-        this.jornadaForm.nome = '';
-        this.carregarTudo();
-      },
-      error: (err) => this.erro.set(err.error?.message || 'Erro ao criar jornada.')
-    });
+    this.api
+      .criarJornada({
+        ...this.jornadaForm,
+        horaEntrada: entrada,
+        horaSaida: saida,
+      })
+      .subscribe({
+        next: () => {
+          this.sucesso.set('Jornada cadastrada.');
+          this.jornadaForm.nome = '';
+          this.carregarTudo();
+        },
+        error: (err) => this.erro.set(err.error?.message || 'Erro ao criar jornada.'),
+      });
   }
 
   excluirJornada(id: number) {
@@ -422,26 +504,28 @@ export class AdminComponent implements OnInit {
         this.sucesso.set('Jornada excluída.');
         this.carregarTudo();
       },
-      error: (err) => this.erro.set(err.error?.message || 'Erro ao excluir jornada.')
+      error: (err) => this.erro.set(err.error?.message || 'Erro ao excluir jornada.'),
     });
   }
 
   salvarFuncionario() {
     this.limparAlertas();
-    this.api.criarFuncionario({
-      ...this.funcForm,
-      ativo: true
-    }).subscribe({
-      next: () => {
-        this.sucesso.set('Funcionário cadastrado.');
-        this.funcForm.matricula = '';
-        this.funcForm.nome = '';
-        this.funcForm.email = '';
-        this.funcForm.cargo = '';
-        this.carregarTudo();
-      },
-      error: (err) => this.erro.set(err.error?.message || 'Erro ao cadastrar funcionário.')
-    });
+    this.api
+      .criarFuncionario({
+        ...this.funcForm,
+        ativo: true,
+      })
+      .subscribe({
+        next: () => {
+          this.sucesso.set('Funcionário cadastrado.');
+          this.funcForm.matricula = '';
+          this.funcForm.nome = '';
+          this.funcForm.email = '';
+          this.funcForm.cargo = '';
+          this.carregarTudo();
+        },
+        error: (err) => this.erro.set(err.error?.message || 'Erro ao cadastrar funcionário.'),
+      });
   }
 
   inativarFuncionario(id: number) {
@@ -451,7 +535,7 @@ export class AdminComponent implements OnInit {
         this.sucesso.set('Funcionário inativado.');
         this.carregarTudo();
       },
-      error: (err) => this.erro.set(err.error?.message || 'Erro ao inativar funcionário.')
+      error: (err) => this.erro.set(err.error?.message || 'Erro ao inativar funcionário.'),
     });
   }
 
@@ -470,7 +554,7 @@ export class AdminComponent implements OnInit {
         this.usuarioForm = { funcionarioId: 0, login: '', senha: '', perfil: 'FUNCIONARIO' };
         this.carregarTudo();
       },
-      error: (err) => this.erro.set(err.error?.message || 'Erro ao criar usuário.')
+      error: (err) => this.erro.set(err.error?.message || 'Erro ao criar usuário.'),
     });
   }
 
@@ -481,12 +565,14 @@ export class AdminComponent implements OnInit {
         this.sucesso.set('Usuário inativado.');
         this.carregarTudo();
       },
-      error: (err) => this.erro.set(err.error?.message || 'Erro ao inativar usuário.')
+      error: (err) => this.erro.set(err.error?.message || 'Erro ao inativar usuário.'),
     });
   }
 
   gestoresDisponiveis(): FuncionarioResponse[] {
-    return this.funcionarios().filter((f) => f.ativo && (f.perfil === 'GESTOR' || f.perfil === 'RH'));
+    return this.funcionarios().filter(
+      (f) => f.ativo && (f.perfil === 'GESTOR' || f.perfil === 'RH'),
+    );
   }
 
   funcionariosSemUsuario(): FuncionarioResponse[] {
