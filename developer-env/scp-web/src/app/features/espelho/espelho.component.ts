@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EspelhoPontoResponse, FuncionarioResponse } from '../../core/models/scp.models';
+import { formatarDataLocalIso } from '../../core/utils/date.utils';
 
 @Component({
   selector: 'app-espelho',
@@ -163,8 +164,8 @@ export class EspelhoComponent implements OnInit {
   ngOnInit() {
     const hoje = new Date();
     const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-    this.inicio = primeiroDia.toISOString().slice(0, 10);
-    this.fim = hoje.toISOString().slice(0, 10);
+    this.inicio = formatarDataLocalIso(primeiroDia);
+    this.fim = formatarDataLocalIso(hoje);
 
     const user = this.auth.session();
     if (user) {

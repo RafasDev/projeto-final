@@ -7,8 +7,9 @@ import {
   FuncionarioResponse,
   SolicitacaoResponse,
   TipoMarcacao,
-  TipoSolicitacao
+  TipoSolicitacao,
 } from '../../core/models/scp.models';
+import { formatarDataLocalIso } from '../../core/utils/date.utils';
 
 @Component({
   selector: 'app-solicitacoes',
@@ -158,7 +159,7 @@ export class SolicitacoesComponent implements OnInit {
   sucesso = signal('');
 
   tipo: TipoSolicitacao = 'AJUSTE';
-  dataReferencia = new Date().toISOString().slice(0, 10);
+  dataReferencia = formatarDataLocalIso();
   tipoMarcacao: TipoMarcacao = 'SAIDA';
   horarioCorreto = '17:00';
   justificativa = '';

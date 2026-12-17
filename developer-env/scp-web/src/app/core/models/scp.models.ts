@@ -53,11 +53,12 @@ export interface SolicitacaoRequest {
 
 export interface DecisaoResponse {
   id: number;
+  solicitacaoId: number;
   decisorId: number;
   nivel: NivelDecisao;
-  resultado: string;
+  resultado: 'APROVADA' | 'REJEITADA' | string;
   comentario?: string;
-  dataDecisao: string;
+  dataHora: string;
 }
 
 export interface SolicitacaoResponse {

@@ -9,10 +9,10 @@ const STORAGE_KEY = 'scp_session';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private http = inject(HttpClient);
-  private router = inject(Router);
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
 
-  private sessionSignal = signal<LoginResponse | null>(this.carregarSessao());
+  private readonly sessionSignal = signal<LoginResponse | null>(this.carregarSessao());
 
   readonly session = this.sessionSignal.asReadonly();
   readonly isLoggedIn = computed(() => !!this.sessionSignal());
@@ -23,14 +23,12 @@ export class AuthService {
   });
 
   login(credentials: LoginRequest) {
-    return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/auth/login`, credentials)
-      .pipe(
-        tap((res) => {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(res));
-          this.sessionSignal.set(res);
-        })
-      );
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, credentials).pipe(
+      tap((res) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(res));
+        this.sessionSignal.set(res);
+      }),
+    );
   }
 
   logout() {

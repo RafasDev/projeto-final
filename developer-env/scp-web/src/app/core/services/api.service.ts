@@ -20,7 +20,7 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private readonly base = environment.apiUrl;
 
   // Marcações

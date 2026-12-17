@@ -380,7 +380,7 @@ import { AuthService } from '../../core/services/auth.service';
   ],
 })
 export class AdminComponent implements OnInit {
-  private api = inject(ApiService);
+  private readonly api = inject(ApiService);
   auth = inject(AuthService);
   aba = signal<'JORNADAS' | 'FUNCIONARIOS' | 'USUARIOS'>('FUNCIONARIOS');
   jornadas = signal<JornadaResponse[]>([]);

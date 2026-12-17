@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { MarcacaoResponse, TipoMarcacao } from '../../core/models/scp.models';
+import { formatarDataLocalIso } from '../../core/utils/date.utils';
 
 @Component({
   selector: 'app-ponto',
@@ -192,7 +193,7 @@ export class PontoComponent implements OnInit {
   carregarHoje() {
     const user = this.auth.session();
     if (!user) return;
-    const hojeIso = new Date().toISOString().slice(0, 10);
+    const hojeIso = formatarDataLocalIso();
 
     this.api.listarMarcacoes(user.funcionarioId).subscribe({
       next: (lista) => {
