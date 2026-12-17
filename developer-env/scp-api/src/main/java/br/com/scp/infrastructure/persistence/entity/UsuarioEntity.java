@@ -56,6 +56,15 @@ public class UsuarioEntity {
     }
 
     public Usuario toDomain() {
-        return new Usuario(id, funcionarioId, login, senhaHash, salt, perfil, ativo, ultimoAcesso);
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuario.setFuncionarioId(funcionarioId);
+        usuario.setLogin(login);
+        usuario.setSenhaHash(senhaHash);
+        usuario.setSalt(salt);
+        usuario.setPerfil(perfil);
+        usuario.setAtivo(ativo);
+        usuario.setUltimoAcesso(ultimoAcesso);
+        return usuario;
     }
 }

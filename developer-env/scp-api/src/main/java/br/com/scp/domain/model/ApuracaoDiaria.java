@@ -14,25 +14,6 @@ public class ApuracaoDiaria {
 
     public ApuracaoDiaria() {}
 
-    public ApuracaoDiaria(
-            Long id,
-            Long funcionarioId,
-            LocalDate data,
-            Integer horasTrabalhadasMin,
-            Integer atrasoMin,
-            Integer horasExtrasMin,
-            Boolean falta,
-            Boolean faltaJustificada) {
-        this.id = id;
-        this.funcionarioId = funcionarioId;
-        this.data = data;
-        this.horasTrabalhadasMin = horasTrabalhadasMin;
-        this.atrasoMin = atrasoMin;
-        this.horasExtrasMin = horasExtrasMin;
-        this.falta = falta;
-        this.faltaJustificada = faltaJustificada;
-    }
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

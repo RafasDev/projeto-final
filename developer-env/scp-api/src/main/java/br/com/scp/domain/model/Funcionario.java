@@ -17,29 +17,6 @@ public class Funcionario {
 
     public Funcionario() {}
 
-    public Funcionario(
-            Long id,
-            String matricula,
-            String nome,
-            String email,
-            String cargo,
-            PerfilAcesso perfil,
-            FormaCompensacao formaCompensacao,
-            Boolean ativo,
-            Long jornadaId,
-            Long gestorId) {
-        this.id = id;
-        this.matricula = matricula;
-        this.nome = nome;
-        this.email = email;
-        this.cargo = cargo;
-        this.perfil = perfil;
-        this.formaCompensacao = formaCompensacao;
-        this.ativo = ativo;
-        this.jornadaId = jornadaId;
-        this.gestorId = gestorId;
-    }
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

@@ -125,7 +125,10 @@ public class EspelhoPontoService {
     }
 
     private String formatarDuracao(long minutos, boolean incluirSinal) {
-        String sinal = incluirSinal ? (minutos >= 0 ? "+" : "-") : "";
+        String sinal = "";
+        if (incluirSinal) {
+            sinal = minutos >= 0 ? "+" : "-";
+        }
         long abs = Math.abs(minutos);
         return "%s%02d:%02d".formatted(sinal, abs / 60, abs % 60);
     }

@@ -43,17 +43,16 @@ public class FuncionarioService {
         }
         validarReferencias(request.jornadaId(), request.gestorId(), null);
 
-        Funcionario funcionario = new Funcionario(
-                null,
-                matricula,
-                request.nome().trim(),
-                email,
-                request.cargo().trim(),
-                request.perfil(),
-                request.formaCompensacao(),
-                request.ativo() != null ? request.ativo() : Boolean.TRUE,
-                request.jornadaId(),
-                request.gestorId());
+        Funcionario funcionario = new Funcionario();
+        funcionario.setMatricula(matricula);
+        funcionario.setNome(request.nome().trim());
+        funcionario.setEmail(email);
+        funcionario.setCargo(request.cargo().trim());
+        funcionario.setPerfil(request.perfil());
+        funcionario.setFormaCompensacao(request.formaCompensacao());
+        funcionario.setAtivo(request.ativo() != null ? request.ativo() : Boolean.TRUE);
+        funcionario.setJornadaId(request.jornadaId());
+        funcionario.setGestorId(request.gestorId());
         Funcionario salvo = funcionarioRepository.save(funcionario);
         bancoHorasRepository.save(new BancoHoras(salvo.getId(), 0));
         return FuncionarioResponse.fromDomain(salvo);

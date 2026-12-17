@@ -54,17 +54,16 @@ class ApuracaoDiariaRulesTest {
                                                 DayOfWeek.WEDNESDAY,
                                                 DayOfWeek.THURSDAY,
                                                 DayOfWeek.FRIDAY)));
-                return funcionarioRepository.save(new Funcionario(
-                                null,
-                                "MAT-100",
-                                "João Teste",
-                                "joao@scp.local",
-                                "Analista",
-                                PerfilAcesso.FUNCIONARIO,
-                                FormaCompensacao.BANCO_DE_HORAS,
-                                true,
-                                j.getId(),
-                                null));
+                Funcionario funcionario = new Funcionario();
+                funcionario.setMatricula("MAT-100");
+                funcionario.setNome("João Teste");
+                funcionario.setEmail("joao@scp.local");
+                funcionario.setCargo("Analista");
+                funcionario.setPerfil(PerfilAcesso.FUNCIONARIO);
+                funcionario.setFormaCompensacao(FormaCompensacao.BANCO_DE_HORAS);
+                funcionario.setAtivo(true);
+                funcionario.setJornadaId(j.getId());
+                return funcionarioRepository.save(funcionario);
         }
 
         @Test

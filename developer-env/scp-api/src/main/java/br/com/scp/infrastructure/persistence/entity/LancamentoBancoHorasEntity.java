@@ -59,16 +59,16 @@ public class LancamentoBancoHorasEntity {
     }
 
     public LancamentoBancoHoras toDomain() {
-        return new LancamentoBancoHoras(
-                id,
-                funcionarioId,
-                data,
-                tipo,
-                horasMin,
-                vencimento,
-                saldoNaoCompensadoMin,
-                pagoNoFechamento,
-                compensacaoId
-        );
+        LancamentoBancoHoras lancamento = new LancamentoBancoHoras();
+        lancamento.setId(id);
+        lancamento.setFuncionarioId(funcionarioId);
+        lancamento.setData(data);
+        lancamento.setTipo(tipo);
+        lancamento.setHorasMin(horasMin);
+        lancamento.setVencimento(vencimento);
+        lancamento.setSaldoNaoCompensadoMin(saldoNaoCompensadoMin);
+        lancamento.setPagoNoFechamento(pagoNoFechamento);
+        lancamento.setCompensacaoId(compensacaoId);
+        return lancamento;
     }
 }

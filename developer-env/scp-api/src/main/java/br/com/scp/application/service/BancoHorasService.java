@@ -57,17 +57,14 @@ public class BancoHorasService {
             banco.setSaldoMin(Math.max(0, banco.getSaldoMin() + diferenca));
             bancoHorasRepository.save(banco);
         } else if (minutosExtras > 0) {
-            LancamentoBancoHoras novo = new LancamentoBancoHoras(
-                    null,
-                    funcionarioId,
-                    data,
-                    TipoLancamento.CREDITO,
-                    minutosExtras,
-                    data.plusMonths(VALIDADE_BANCO_HORAS_MESES),
-                    minutosExtras,
-                    Boolean.FALSE,
-                    null
-            );
+            LancamentoBancoHoras novo = new LancamentoBancoHoras();
+            novo.setFuncionarioId(funcionarioId);
+            novo.setData(data);
+            novo.setTipo(TipoLancamento.CREDITO);
+            novo.setHorasMin(minutosExtras);
+            novo.setVencimento(data.plusMonths(VALIDADE_BANCO_HORAS_MESES));
+            novo.setSaldoNaoCompensadoMin(minutosExtras);
+            novo.setPagoNoFechamento(Boolean.FALSE);
             lancamentoRepository.save(novo);
             banco.creditar(minutosExtras);
             bancoHorasRepository.save(banco);

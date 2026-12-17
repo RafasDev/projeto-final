@@ -34,7 +34,15 @@ public class Ajuste extends Solicitacao {
             LocalTime horarioCorreto,
             Long marcacaoOriginalId,
             Long marcacaoGeradaId) {
-        super(id, funcionarioId, TipoSolicitacao.AJUSTE, dataSolicitacao, justificativa, status, nivelDecisao, prazoGestor, decisoes);
+        setId(id);
+        setFuncionarioId(funcionarioId);
+        setTipo(TipoSolicitacao.AJUSTE);
+        setDataSolicitacao(dataSolicitacao);
+        setJustificativa(justificativa);
+        setStatus(status);
+        setNivelDecisao(nivelDecisao);
+        setPrazoGestor(prazoGestor);
+        setDecisoes(decisoes);
         this.dataReferencia = dataReferencia;
         this.tipoMarcacao = tipoMarcacao;
         this.horarioCorreto = horarioCorreto;

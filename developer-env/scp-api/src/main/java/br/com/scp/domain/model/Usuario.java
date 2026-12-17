@@ -15,25 +15,6 @@ public class Usuario {
 
     public Usuario() {}
 
-    public Usuario(
-            Long id,
-            Long funcionarioId,
-            String login,
-            String senhaHash,
-            String salt,
-            PerfilAcesso perfil,
-            Boolean ativo,
-            LocalDateTime ultimoAcesso) {
-        this.id = id;
-        this.funcionarioId = funcionarioId;
-        this.login = login;
-        this.senhaHash = senhaHash;
-        this.salt = salt;
-        this.perfil = perfil;
-        this.ativo = ativo;
-        this.ultimoAcesso = ultimoAcesso;
-    }
-
     public void redefinirSenha(String novaSenhaHash, String novoSalt) {
         this.senhaHash = novaSenhaHash;
         this.salt = novoSalt;

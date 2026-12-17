@@ -56,7 +56,15 @@ public class ApuracaoDiariaEntity {
     }
 
     public ApuracaoDiaria toDomain() {
-        return new ApuracaoDiaria(
-                id, funcionarioId, data, horasTrabalhadasMin, atrasoMin, horasExtrasMin, falta, faltaJustificada);
+        ApuracaoDiaria apuracao = new ApuracaoDiaria();
+        apuracao.setId(id);
+        apuracao.setFuncionarioId(funcionarioId);
+        apuracao.setData(data);
+        apuracao.setHorasTrabalhadasMin(horasTrabalhadasMin);
+        apuracao.setAtrasoMin(atrasoMin);
+        apuracao.setHorasExtrasMin(horasExtrasMin);
+        apuracao.setFalta(falta);
+        apuracao.setFaltaJustificada(faltaJustificada);
+        return apuracao;
     }
 }

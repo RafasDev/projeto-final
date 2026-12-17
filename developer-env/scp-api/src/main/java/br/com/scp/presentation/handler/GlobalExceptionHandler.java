@@ -7,6 +7,7 @@ import br.com.scp.domain.exception.ResourceNotFoundException;
 import br.com.scp.domain.exception.UnauthorizedException;
 import br.com.scp.presentation.handler.ApiErrorResponse.FieldValidationError;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -21,6 +22,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final Clock clock;
+
+    public GlobalExceptionHandler(Clock clock) {
+        this.clock = clock;
+    }
 
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiErrorResponse> handleUnauthorized(
@@ -100,7 +107,7 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ApiErrorResponse> buildResponse(
             HttpStatus status, String message, String path, List<FieldValidationError> fieldErrors) {
         ApiErrorResponse body = new ApiErrorResponse(
-                LocalDateTime.now(),
+                LocalDateTime.now(clock),
                 status.value(),
                 status.getReasonPhrase(),
                 message,

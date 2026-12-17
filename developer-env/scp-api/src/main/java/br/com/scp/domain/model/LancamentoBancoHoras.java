@@ -16,27 +16,6 @@ public class LancamentoBancoHoras {
 
     public LancamentoBancoHoras() {}
 
-    public LancamentoBancoHoras(
-            Long id,
-            Long funcionarioId,
-            LocalDate data,
-            TipoLancamento tipo,
-            Integer horasMin,
-            LocalDate vencimento,
-            Integer saldoNaoCompensadoMin,
-            Boolean pagoNoFechamento,
-            Long compensacaoId) {
-        this.id = id;
-        this.funcionarioId = funcionarioId;
-        this.data = data;
-        this.tipo = tipo;
-        this.horasMin = horasMin;
-        this.vencimento = vencimento;
-        this.saldoNaoCompensadoMin = saldoNaoCompensadoMin;
-        this.pagoNoFechamento = pagoNoFechamento;
-        this.compensacaoId = compensacaoId;
-    }
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

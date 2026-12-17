@@ -18,6 +18,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -140,7 +142,10 @@ public class ApuracaoDiariaService {
             if (tipo == TipoMarcacao.ENTRADA || tipo == TipoMarcacao.FIM_INTERVALO) {
                 inicioBloco = m.getDataHora();
             } else if ((tipo == TipoMarcacao.INICIO_INTERVALO || tipo == TipoMarcacao.SAIDA) && inicioBloco != null) {
-                minutos += (int) Math.max(0, Duration.between(inicioBloco, m.getDataHora()).toMinutes());
+                ZoneId zona = ZoneId.systemDefault();
+                ZonedDateTime inicioZoned = inicioBloco.atZone(zona);
+                ZonedDateTime fimZoned = m.getDataHora().atZone(zona);
+                minutos += (int) Math.max(0, Duration.between(inicioZoned, fimZoned).toMinutes());
                 inicioBloco = null;
             }
         }

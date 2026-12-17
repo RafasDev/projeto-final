@@ -65,17 +65,17 @@ public class FuncionarioEntity {
     }
 
     public Funcionario toDomain() {
-        return new Funcionario(
-                id,
-                matricula,
-                nome,
-                email,
-                cargo,
-                perfil,
-                formaCompensacao,
-                ativo,
-                jornadaId,
-                gestorId
-        );
+        Funcionario funcionario = new Funcionario();
+        funcionario.setId(id);
+        funcionario.setMatricula(matricula);
+        funcionario.setNome(nome);
+        funcionario.setEmail(email);
+        funcionario.setCargo(cargo);
+        funcionario.setPerfil(perfil);
+        funcionario.setFormaCompensacao(formaCompensacao);
+        funcionario.setAtivo(ativo);
+        funcionario.setJornadaId(jornadaId);
+        funcionario.setGestorId(gestorId);
+        return funcionario;
     }
 }

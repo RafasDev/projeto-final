@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Clock;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,9 @@ class ScpApiIntegrationTest {
 
         @Autowired
         private ObjectMapper objectMapper;
+
+        @Autowired
+        private Clock clock;
 
         private record AuthSession(String token, Long funcionarioId) {
         }
@@ -82,7 +86,7 @@ class ScpApiIntegrationTest {
                                 .andExpect(jsonPath("$.marcacao.id", notNullValue()))
                                 .andExpect(jsonPath("$.comprovante", containsString("COMPROVANTE DE PONTO")));
 
-                LocalDate hoje = LocalDate.now();
+                LocalDate hoje = LocalDate.now(clock);
                 mockMvc.perform(get("/api/espelhos/{funcionarioId}", func.funcionarioId())
                                 .param("inicio", hoje.toString())
                                 .param("fim", hoje.toString())
@@ -99,7 +103,7 @@ class ScpApiIntegrationTest {
                 AuthSession gestor = login("carlos.lima", "123456");
                 AuthSession rh = login("mariana.costa", "123456");
 
-                LocalDate ontem = LocalDate.now().minusDays(1);
+                LocalDate ontem = LocalDate.now(clock).minusDays(1);
                 String solicitacaoJson = """
                                 {
                                   "funcionarioId": %d,
@@ -160,7 +164,7 @@ class ScpApiIntegrationTest {
                                   "tipoMarcacao": "ENTRADA",
                                   "horarioCorreto": "08:00:00"
                                 }
-                                """.formatted(gestor.funcionarioId(), LocalDate.now());
+                                """.formatted(gestor.funcionarioId(), LocalDate.now(clock));
                 MvcResult res = mockMvc.perform(post("/api/solicitacoes")
                                 .header("Authorization", "Bearer " + gestor.token())
                                 .contentType(MediaType.APPLICATION_JSON)

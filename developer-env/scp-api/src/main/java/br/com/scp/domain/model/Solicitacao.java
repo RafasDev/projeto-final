@@ -23,29 +23,6 @@ public abstract class Solicitacao {
 
     protected Solicitacao() {}
 
-    protected Solicitacao(
-            Long id,
-            Long funcionarioId,
-            TipoSolicitacao tipo,
-            LocalDateTime dataSolicitacao,
-            String justificativa,
-            StatusSolicitacao status,
-            NivelDecisao nivelDecisao,
-            LocalDate prazoGestor,
-            List<Decisao> decisoes) {
-        this.id = id;
-        this.funcionarioId = funcionarioId;
-        this.tipo = tipo;
-        this.dataSolicitacao = dataSolicitacao;
-        this.justificativa = justificativa;
-        this.status = status;
-        this.nivelDecisao = nivelDecisao;
-        this.prazoGestor = prazoGestor;
-        if (decisoes != null) {
-            this.decisoes = new ArrayList<>(decisoes);
-        }
-    }
-
     /**
      * Regra RN10: ninguém decide a própria solicitação.
      */

@@ -41,15 +41,13 @@ public class UsuarioService {
         String salt = passwordHasher.generateSalt();
         String hash = passwordHasher.hash(request.senha(), salt);
 
-        Usuario usuario = new Usuario(
-                null,
-                funcionario.getId(),
-                login,
-                hash,
-                salt,
-                request.perfil(),
-                Boolean.TRUE,
-                null);
+        Usuario usuario = new Usuario();
+        usuario.setFuncionarioId(funcionario.getId());
+        usuario.setLogin(login);
+        usuario.setSenhaHash(hash);
+        usuario.setSalt(salt);
+        usuario.setPerfil(request.perfil());
+        usuario.setAtivo(Boolean.TRUE);
         Usuario salvo = usuarioRepository.save(usuario);
         if (funcionario.getPerfil() != request.perfil()) {
             funcionario.setPerfil(request.perfil());

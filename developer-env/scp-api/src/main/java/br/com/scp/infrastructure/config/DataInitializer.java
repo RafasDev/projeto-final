@@ -62,43 +62,41 @@ public class DataInitializer implements CommandLineRunner {
                         DayOfWeek.THURSDAY,
                         DayOfWeek.FRIDAY)));
 
-        Funcionario gestor = funcionarioRepository.save(new Funcionario(
-                null,
-                "MAT-001",
-                "Carlos Eduardo Lima",
-                "carlos.lima@scp.local",
-                "Gerente de Engenharia",
-                PerfilAcesso.GESTOR,
-                FormaCompensacao.BANCO_DE_HORAS,
-                true,
-                comercial.getId(),
-                null));
+        Funcionario gestor = new Funcionario();
+        gestor.setMatricula("MAT-001");
+        gestor.setNome("Carlos Eduardo Lima");
+        gestor.setEmail("carlos.lima@scp.local");
+        gestor.setCargo("Gerente de Engenharia");
+        gestor.setPerfil(PerfilAcesso.GESTOR);
+        gestor.setFormaCompensacao(FormaCompensacao.BANCO_DE_HORAS);
+        gestor.setAtivo(true);
+        gestor.setJornadaId(comercial.getId());
+        gestor = funcionarioRepository.save(gestor);
         criarBancoEUsuario(gestor, "carlos.lima", SENHA_PADRAO);
 
-        Funcionario funcionaria = funcionarioRepository.save(new Funcionario(
-                null,
-                "MAT-002",
-                "Ana Beatriz Souza",
-                "ana.souza@scp.local",
-                "Desenvolvedora Fullstack",
-                PerfilAcesso.FUNCIONARIO,
-                FormaCompensacao.BANCO_DE_HORAS,
-                true,
-                comercial.getId(),
-                gestor.getId()));
+        Funcionario funcionaria = new Funcionario();
+        funcionaria.setMatricula("MAT-002");
+        funcionaria.setNome("Ana Beatriz Souza");
+        funcionaria.setEmail("ana.souza@scp.local");
+        funcionaria.setCargo("Desenvolvedora Fullstack");
+        funcionaria.setPerfil(PerfilAcesso.FUNCIONARIO);
+        funcionaria.setFormaCompensacao(FormaCompensacao.BANCO_DE_HORAS);
+        funcionaria.setAtivo(true);
+        funcionaria.setJornadaId(comercial.getId());
+        funcionaria.setGestorId(gestor.getId());
+        funcionaria = funcionarioRepository.save(funcionaria);
         criarBancoEUsuario(funcionaria, "ana.souza", SENHA_PADRAO);
 
-        Funcionario rh = funcionarioRepository.save(new Funcionario(
-                null,
-                "MAT-003",
-                "Mariana Costa",
-                "mariana.costa@scp.local",
-                "Analista de RH",
-                PerfilAcesso.RH,
-                FormaCompensacao.PAGAMENTO,
-                true,
-                comercial.getId(),
-                null));
+        Funcionario rh = new Funcionario();
+        rh.setMatricula("MAT-003");
+        rh.setNome("Mariana Costa");
+        rh.setEmail("mariana.costa@scp.local");
+        rh.setCargo("Analista de RH");
+        rh.setPerfil(PerfilAcesso.RH);
+        rh.setFormaCompensacao(FormaCompensacao.PAGAMENTO);
+        rh.setAtivo(true);
+        rh.setJornadaId(comercial.getId());
+        rh = funcionarioRepository.save(rh);
         criarBancoEUsuario(rh, "mariana.costa", SENHA_PADRAO);
     }
 
@@ -106,7 +104,13 @@ public class DataInitializer implements CommandLineRunner {
         bancoHorasRepository.save(new BancoHoras(func.getId(), 0));
         String salt = passwordHasher.generateSalt();
         String hash = passwordHasher.hash(senhaPadrao, salt);
-        usuarioRepository.save(new Usuario(
-                null, func.getId(), login, hash, salt, func.getPerfil(), Boolean.TRUE, null));
+        Usuario usuario = new Usuario();
+        usuario.setFuncionarioId(func.getId());
+        usuario.setLogin(login);
+        usuario.setSenhaHash(hash);
+        usuario.setSalt(salt);
+        usuario.setPerfil(func.getPerfil());
+        usuario.setAtivo(Boolean.TRUE);
+        usuarioRepository.save(usuario);
     }
 }

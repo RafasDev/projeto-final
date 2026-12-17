@@ -22,7 +22,14 @@ public class Ausencia extends Solicitacao {
             StatusSolicitacao status,
             LocalDate dataAusencia,
             List<Decisao> decisoes) {
-        super(id, funcionarioId, TipoSolicitacao.AUSENCIA, dataSolicitacao, justificativa, status, NivelDecisao.RH, null, decisoes);
+        setId(id);
+        setFuncionarioId(funcionarioId);
+        setTipo(TipoSolicitacao.AUSENCIA);
+        setDataSolicitacao(dataSolicitacao);
+        setJustificativa(justificativa);
+        setStatus(status);
+        setNivelDecisao(NivelDecisao.RH);
+        setDecisoes(decisoes);
         this.dataAusencia = dataAusencia;
     }
 
@@ -32,7 +39,7 @@ public class Ausencia extends Solicitacao {
 
     @Override
     public LocalDate getDataReferencia() {
-        return dataAusencia;
+        return getDataAusencia();
     }
 
     public LocalDate getDataAusencia() { return dataAusencia; }
