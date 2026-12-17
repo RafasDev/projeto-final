@@ -21,8 +21,6 @@ public abstract class Solicitacao {
     private LocalDate prazoGestor;
     private List<Decisao> decisoes = new ArrayList<>();
 
-    protected Solicitacao() {}
-
     /**
      * Regra RN10: ninguém decide a própria solicitação.
      */

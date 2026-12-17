@@ -15,8 +15,6 @@ public class Funcionario {
     private Long jornadaId;
     private Long gestorId;
 
-    public Funcionario() {}
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

@@ -1,13 +1,10 @@
 package br.com.scp.domain.model;
 
-import br.com.scp.domain.model.enums.NivelDecisao;
-import br.com.scp.domain.model.enums.StatusSolicitacao;
 import br.com.scp.domain.model.enums.TipoMarcacao;
 import br.com.scp.domain.model.enums.TipoSolicitacao;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.List;
 
 public class Ajuste extends Solicitacao {
     private LocalDate dataReferencia;
@@ -18,36 +15,6 @@ public class Ajuste extends Solicitacao {
 
     public Ajuste() {
         setTipo(TipoSolicitacao.AJUSTE);
-    }
-
-    public Ajuste(
-            Long id,
-            Long funcionarioId,
-            LocalDateTime dataSolicitacao,
-            String justificativa,
-            StatusSolicitacao status,
-            NivelDecisao nivelDecisao,
-            LocalDate prazoGestor,
-            List<Decisao> decisoes,
-            LocalDate dataReferencia,
-            TipoMarcacao tipoMarcacao,
-            LocalTime horarioCorreto,
-            Long marcacaoOriginalId,
-            Long marcacaoGeradaId) {
-        setId(id);
-        setFuncionarioId(funcionarioId);
-        setTipo(TipoSolicitacao.AJUSTE);
-        setDataSolicitacao(dataSolicitacao);
-        setJustificativa(justificativa);
-        setStatus(status);
-        setNivelDecisao(nivelDecisao);
-        setPrazoGestor(prazoGestor);
-        setDecisoes(decisoes);
-        this.dataReferencia = dataReferencia;
-        this.tipoMarcacao = tipoMarcacao;
-        this.horarioCorreto = horarioCorreto;
-        this.marcacaoOriginalId = marcacaoOriginalId;
-        this.marcacaoGeradaId = marcacaoGeradaId;
     }
 
     public Marcacao gerarMarcacao() {

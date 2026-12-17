@@ -13,8 +13,6 @@ public class Usuario {
     private Boolean ativo;
     private LocalDateTime ultimoAcesso;
 
-    public Usuario() {}
-
     public void redefinirSenha(String novaSenhaHash, String novoSalt) {
         this.senhaHash = novaSenhaHash;
         this.salt = novoSalt;

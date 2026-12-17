@@ -14,8 +14,6 @@ public class LancamentoBancoHoras {
     private Boolean pagoNoFechamento;
     private Long compensacaoId;
 
-    public LancamentoBancoHoras() {}
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

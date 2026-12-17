@@ -71,7 +71,7 @@ public class EspelhoPontoService {
                     ? jornada.getCargaHorariaDiariaMinutos()
                     : 0L;
             long trabalhados = apuracao.getHorasTrabalhadasMin();
-            long saldoDia = apuracao.getHorasExtrasMin() - apuracao.getAtrasoMin();
+            long saldoDia = (long) apuracao.getHorasExtrasMin() - apuracao.getAtrasoMin();
 
             totalTrabalhado += trabalhados;
             totalPrevisto += previstos;

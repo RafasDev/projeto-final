@@ -56,21 +56,21 @@ public class AjusteEntity extends SolicitacaoEntity {
 
     @Override
     public Solicitacao toDomain(List<Decisao> decisoes) {
-        return new Ajuste(
-                getId(),
-                getFuncionarioId(),
-                getDataSolicitacao(),
-                getJustificativa(),
-                getStatus(),
-                getNivelDecisao(),
-                getPrazoGestor(),
-                decisoes,
-                dataReferencia,
-                tipoMarcacao,
-                horarioCorreto,
-                marcacaoOriginalId,
-                marcacaoGeradaId
-        );
+        Ajuste ajuste = new Ajuste();
+        ajuste.setId(getId());
+        ajuste.setFuncionarioId(getFuncionarioId());
+        ajuste.setDataSolicitacao(getDataSolicitacao());
+        ajuste.setJustificativa(getJustificativa());
+        ajuste.setStatus(getStatus());
+        ajuste.setNivelDecisao(getNivelDecisao());
+        ajuste.setPrazoGestor(getPrazoGestor());
+        ajuste.setDecisoes(decisoes);
+        ajuste.setDataReferencia(dataReferencia);
+        ajuste.setTipoMarcacao(tipoMarcacao);
+        ajuste.setHorarioCorreto(horarioCorreto);
+        ajuste.setMarcacaoOriginalId(marcacaoOriginalId);
+        ajuste.setMarcacaoGeradaId(marcacaoGeradaId);
+        return ajuste;
     }
 
     public LocalDate getDataReferencia() { return dataReferencia; }

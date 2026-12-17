@@ -81,20 +81,18 @@ public class SolicitacaoService {
                             ? NivelDecisao.RH
                             : NivelDecisao.GESTOR;
 
-            solicitacao = new Ajuste(
-                    null,
-                    solicitante.getId(),
-                    agora,
-                    request.justificativa().trim(),
-                    StatusSolicitacao.PENDENTE,
-                    nivel,
-                    null,
-                    List.of(),
-                    request.dataReferencia(),
-                    request.tipoMarcacao(),
-                    request.horarioCorreto(),
-                    request.marcacaoOriginalId(),
-                    null);
+            Ajuste ajuste = new Ajuste();
+            ajuste.setFuncionarioId(solicitante.getId());
+            ajuste.setDataSolicitacao(agora);
+            ajuste.setJustificativa(request.justificativa().trim());
+            ajuste.setStatus(StatusSolicitacao.PENDENTE);
+            ajuste.setNivelDecisao(nivel);
+            ajuste.setDecisoes(List.of());
+            ajuste.setDataReferencia(request.dataReferencia());
+            ajuste.setTipoMarcacao(request.tipoMarcacao());
+            ajuste.setHorarioCorreto(request.horarioCorreto());
+            ajuste.setMarcacaoOriginalId(request.marcacaoOriginalId());
+            solicitacao = ajuste;
         } else {
             solicitacao = new Ausencia(
                     null,
@@ -137,17 +135,16 @@ public class SolicitacaoService {
         Funcionario solicitante = funcionarioRepository.findById(solicitacao.getFuncionarioId())
                 .orElseThrow(() -> new ResourceNotFoundException("Funcionário", solicitacao.getFuncionarioId()));
 
-        NivelDecisao nivelAtuacao;
-        if (perfilDecisor == PerfilAcesso.RH) {
-            nivelAtuacao = NivelDecisao.RH;
-        } else if (perfilDecisor == PerfilAcesso.GESTOR) {
-            if (solicitante.getGestorId() == null || !solicitante.getGestorId().equals(decisorFuncionarioId)) {
-                throw new ForbiddenException("O gestor só pode decidir solicitações da sua própria equipe.");
+        NivelDecisao nivelAtuacao = switch (perfilDecisor) {
+            case RH -> NivelDecisao.RH;
+            case GESTOR -> {
+                if (solicitante.getGestorId() == null || !solicitante.getGestorId().equals(decisorFuncionarioId)) {
+                    throw new ForbiddenException("O gestor só pode decidir solicitações da sua própria equipe.");
+                }
+                yield NivelDecisao.GESTOR;
             }
-            nivelAtuacao = NivelDecisao.GESTOR;
-        } else {
-            throw new ForbiddenException("Apenas Gestor ou RH podem decidir solicitações.");
-        }
+            case null, default -> throw new ForbiddenException("Apenas Gestor ou RH podem decidir solicitações.");
+        };
 
         LocalDateTime agora = LocalDateTime.now(clock);
         Decisao decisao = solicitacao.decidir(
